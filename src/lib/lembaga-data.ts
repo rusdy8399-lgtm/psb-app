@@ -148,15 +148,15 @@ export const LEMBAGA_LIST: LembagaInfo[] = [
     ],
     biaya: {
       headerLabel: "MI",
-      catatan: "Rincian biaya resmi MI dapat dikonfirmasi langsung kepada Panitia PSB.",
+      catatan: "Rincian biaya lainnya dapat dikonfirmasi langsung kepada Panitia PSB.",
       items: [
-        { label: "Pendaftaran", nominal: "Hubungi Panitia PSB" },
+        { label: "Pendaftaran", nominal: "Rp. 1.900.000" },
         {
           label: "Uang Pangkal",
           nominal: "Menyesuaikan Kebijakan",
           includes: ["Seragam Sekolah", "Buku Paket & Kitab Dasar", "Infaq Pengembangan"],
         },
-        { label: "Bulanan / Syahriyah", nominal: "Menyesuaikan Kebijakan" },
+        { label: "Bulanan / Syahriyah", nominal: "Rp. 200.000" },
         { label: "Extrakurikuler", nominal: "Menyesuaikan Pilihan" },
       ],
     },
