@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import {
   CreditCard, UploadCloud, CheckCircle2, AlertCircle,
   User, Users, FolderOpen, ShieldCheck, ChevronRight, ChevronLeft,
-  Camera, Wallet
+  Camera, Wallet, Check, Coins, BookOpen, ExternalLink, ArrowRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,19 +16,24 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { fastPrepareImage } from "@/lib/client-upload";
+import { getLembagaBySlug } from "@/lib/lembaga-data";
 
 interface PPDBFormProps {
   settings: {
     infoRekening?: string | null;
     biayaRegistrasi?: string | null;
     heroBadge?: string | null;
+    paudLogoUrl?: string | null;
+    miLogoUrl?: string | null;
+    mtsLogoUrl?: string | null;
+    maLogoUrl?: string | null;
   } | null;
   initialJenjang?: string;
 }
 
 export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
   const router = useRouter();
-  const [step, setStep] = useState(0); // 0: Select Jenjang, 1: A, 2: B, 3: C, 4: D
+  const [step, setStep] = useState(initialJenjang ? 1 : 0); // 0: Select Jenjang, 1: A, 2: B, 3: C, 4: D
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -231,433 +238,676 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
     );
   };
 
+  const selectedLembaga = formData.jenjang
+    ? getLembagaBySlug(formData.jenjang.toLowerCase())
+    : undefined;
+
+  const levelCards = [
+    {
+      value: "PAUD",
+      label: "PAUD",
+      sub: "BALI BINA INSANI",
+      hint: "Usia Min. 3 Thn",
+      logoUrl: settings?.paudLogoUrl,
+      cardBg: "bg-linear-to-b from-[#F59E0B] to-[#EA580C]",
+      btnText: "text-[#C2410C]",
+    },
+    {
+      value: "MI",
+      label: "MI",
+      sub: "BALI BINA INSANI",
+      hint: "Setara SD",
+      logoUrl: settings?.miLogoUrl || "/logo-mi.jpg",
+      cardBg: "bg-linear-to-b from-[#15803D] to-[#065F46]",
+      btnText: "text-[#065F46]",
+    },
+    {
+      value: "MTs",
+      label: "MTs",
+      sub: "BALI BINA INSANI",
+      hint: "Setara SMP",
+      logoUrl: settings?.mtsLogoUrl,
+      cardBg: "bg-linear-to-b from-[#0EA5E9] to-[#0369A1]",
+      btnText: "text-[#0369A1]",
+    },
+    {
+      value: "MA",
+      label: "MA",
+      sub: "BALI BINA INSANI",
+      hint: "Setara SMA",
+      logoUrl: settings?.maLogoUrl,
+      cardBg: "bg-linear-to-b from-[#1E40AF] to-[#1E1B4B]",
+      btnText: "text-[#1E3A8A]",
+    },
+  ];
+
+  const activeLogo = selectedLembaga
+    ? levelCards.find((c) => c.value === formData.jenjang)?.logoUrl
+    : null;
+
   return (
-    <div className="container mx-auto px-4 max-w-212.5 font-heading py-8">
-      {/* Header Info */}
-      <div className="text-center mb-5 md:mb-8 mt-4 md:mt-0">
-        <span className="badge-gold-elegan text-[10px] py-1 px-3">{settings?.heroBadge || "PENERIMAAN SANTRI BARU"}</span>
-        <h1 className="text-[24px] md:text-3xl font-bold text-primary mt-3 tracking-tight leading-[1.2]">Formulir Pendaftaran Online</h1>
-        <p className="text-slate-500 mt-2 text-[14px] max-w-[90%] md:max-w-lg mx-auto leading-relaxed">Silakan lengkapi data calon santri sesuai dengan dokumen resmi untuk mempermudah proses verifikasi.</p>
-      </div>
+    <div className="font-heading">
+      {/* Full-bleed Hero Header with Custom Photo Background */}
+      <section
+        className={`relative overflow-hidden ${step === 0
+          ? "min-h-[calc(100vh-60px)] flex items-center py-10 md:py-14"
+          : "pt-10 pb-16 md:pb-20"
+          }`}
+      >
+        <Image
+          src="/bg-pendaftaran-hero.jpg"
+          alt="Pondok Pesantren Bali Bina Insani"
+          fill
+          priority
+          className="object-cover object-bottom"
+          sizes="100vw"
+        />
 
-      {/* Progress Tracker */}
-      {step > 0 && (
-        <div className="mb-8 flex items-center justify-between relative max-w-xl mx-auto">
-          <div className="absolute top-4.5 left-0 right-0 h-0.5 bg-slate-100 -z-10" />
-          <div className="absolute top-4.5 left-0 right-0 h-0.5 bg-primary transition-all duration-1000 -z-10" style={{ width: `${(step - 1) * 33.33}%` }} />
+        <div className="container mx-auto px-4 max-w-5xl relative z-20">
+          {/* Header Typography */}
+          <div className="text-center mb-8 md:mb-10">
+            <span className="inline-block rounded-full bg-linear-to-r from-[#fef3c7] via-[#fde68a] to-[#fcd34d] text-[#1e3a5f] font-extrabold text-[11px] sm:text-xs uppercase tracking-wider px-5 py-1.5 shadow-md">
+              {settings?.heroBadge || "PENERIMAAN SANTRI BARU 2027/2028"}
+            </span>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white mt-4 tracking-tight leading-tight drop-shadow-sm">
+              Formulir Pendaftaran <span className="text-amber-400">Online</span>
+            </h1>
+            <p className="text-white/90 mt-3 text-xs sm:text-sm md:text-base max-w-xl mx-auto leading-relaxed font-normal">
+              Silakan lengkapi data calon santri sesuai dengan dokumen resmi untuk mempermudah proses verifikasi.
+            </p>
+          </div>
 
-          {renderStepIcon(1, User, "Santri")}
-          {renderStepIcon(2, Users, "Orang Tua")}
-          {renderStepIcon(3, FolderOpen, "Dokumen")}
-          {renderStepIcon(4, ShieldCheck, "Selesai")}
+          {/* Frosted Glass Jenjang Selector inside Hero when step === 0 */}
+          {step === 0 && (
+            <div className="relative rounded-3xl bg-white/75 backdrop-blur-md p-5 sm:p-8 pt-10 shadow-2xl border border-white/90 animate-in fade-in zoom-in-95 duration-500">
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-20">
+                <div className="px-6 sm:px-8 py-1.5 rounded-full bg-linear-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] border-2 border-white/90 shadow-md whitespace-nowrap">
+                  <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
+                    Pilih Jenjang Pendaftaran
+                  </h2>
+                </div>
+              </div>
+
+              <p className="text-center text-xs sm:text-sm text-slate-600 mb-9 font-medium">
+                Pilih salah satu jenjang di bawah ini untuk melihat rincian biaya &amp; melanjutkan pendaftaran.
+              </p>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-10 sm:gap-5 pt-2">
+                {levelCards.map((opt) => {
+                  const isSelected = formData.jenjang === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => handleInputChange("jenjang", opt.value)}
+                      className={`group relative ${opt.cardBg} rounded-2xl border-2 transition-all duration-300 pt-11 pb-4 px-2.5 text-center flex flex-col items-center justify-between cursor-pointer ${isSelected
+                        ? "border-amber-300 ring-4 ring-amber-400/50 -translate-y-1.5 shadow-2xl scale-[1.02]"
+                        : "border-white/90 shadow-lg hover:-translate-y-1 hover:shadow-xl"
+                        }`}
+                    >
+                      {/* Floating Logo */}
+                      <div className="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+                        {opt.logoUrl ? (
+                          <div className="w-full h-full rounded-full bg-white p-1 shadow-md border-2 border-white relative overflow-hidden">
+                            <Image
+                              src={opt.logoUrl}
+                              alt={`Logo ${opt.label}`}
+                              fill
+                              className="object-contain p-1"
+                              sizes="64px"
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-14 h-14 rounded-full bg-white shadow-md border-2 border-white flex flex-col items-center justify-center">
+                            <span className="text-xs font-black text-[#1A4D2E] leading-none">
+                              {opt.label}
+                            </span>
+                            <span className="text-[7px] font-bold text-slate-400 uppercase mt-0.5">
+                              {opt.hint}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <span className="block text-xl sm:text-2xl font-black text-white tracking-tight drop-shadow-xs">
+                          {opt.label}
+                        </span>
+                        <span className="block text-[9px] sm:text-[10px] font-extrabold text-white/95 uppercase tracking-wide mt-0.5">
+                          {opt.sub}
+                        </span>
+                      </div>
+
+                      <span
+                        className={`mt-3 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-3 py-1 rounded-full shadow-xs transition-transform group-hover:scale-105 ${isSelected
+                          ? "bg-amber-300 text-slate-900"
+                          : `bg-white ${opt.btnText}`
+                          }`}
+                      >
+                        <span>{isSelected ? "Terpilih ✓" : "Daftar Sekarang"}</span>
+                        {!isSelected && <ArrowRight className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </section>
 
-      <form noValidate onSubmit={handleSubmit} className="space-y-6">
+      <div className="container mx-auto px-4 max-w-4xl -mt-6 relative z-20">
+        {/* Progress Tracker */}
+        {step > 0 && (
+          <div className="mb-8 bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between relative max-w-xl mx-auto">
+            <div className="absolute top-9 left-8 right-8 h-0.5 bg-slate-100" />
+            <div
+              className="absolute top-9 left-8 h-0.5 bg-primary transition-all duration-1000"
+              style={{ width: `calc(${(step - 1) * 33.33}% - 16px)` }}
+            />
 
-        {/* STEP 0: LEVEL SELECTION */}
-        {step === 0 && (
-          <div className="bg-white p-5 md:p-10 rounded-[16px] border border-slate-100 shadow-[0_8px_24px_rgba(0,0,0,0.06)] text-center animate-in fade-in zoom-in-95 duration-500">
-            <div className="w-14 h-14 bg-primary/5 rounded-full flex items-center justify-center mx-auto mb-4 text-primary">
-              <Users className="w-7 h-7" />
-            </div>
-            <h2 className="text-lg font-bold text-slate-800 mb-1">Pilih Jenjang Sekolah</h2>
-            <p className="text-sm text-slate-500 mb-6">Pilih jenjang pendidikan yang ingin Anda daftarkan.</p>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 max-w-2xl mx-auto">
-              {[
-                { value: "PAUD", label: "PAUD", sub: "RA / TK" },
-                { value: "MI", label: "MI", sub: "MI (SD)" },
-                { value: "MTs", label: "MTs", sub: "MTS (SMP)" },
-                { value: "MA", label: "MA", sub: "MA (SMA)" },
-              ].map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => handleInputChange("jenjang", opt.value)}
-                  className={`p-4 md:p-5 rounded-2xl border-2 transition-all duration-200 flex flex-col items-center gap-1.5 ${formData.jenjang === opt.value ? "border-[#166534] bg-[#F0FDF4] shadow-sm scale-95" : "border-[#E5E7EB] hover:border-[#166534]/50 hover:bg-[#F0FDF4]/30"
-                    }`}
-                >
-                  <span className="text-2xl font-black text-primary">{opt.label}</span>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">{opt.sub}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-6 md:mt-8 flex justify-center">
-              <Button
-                type="button"
-                onClick={nextStep}
-                disabled={!formData.jenjang}
-                className={`bg-[#166534] hover:bg-[#133d24] w-full md:w-auto h-13 px-10 text-white rounded-xl font-semibold text-[16px] group shadow-sm transition-all duration-200 ${!formData.jenjang ? "opacity-50" : ""}`}
-              >
-                Mulai Pendaftaran <ChevronRight className="w-5 h-5 ml-1.5 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </div>
+            {renderStepIcon(1, User, "Santri")}
+            {renderStepIcon(2, Users, "Orang Tua")}
+            {renderStepIcon(3, FolderOpen, "Dokumen")}
+            {renderStepIcon(4, ShieldCheck, "Selesai")}
           </div>
         )}
 
-        {/* STEP 1: PART A - DATA SANTRI */}
-        {step === 1 && (
-          <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
-            <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
-              <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><User className="w-3.5 h-3.5" /></span>
-              Bagian A: Data Calon Santri
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Lengkap <span className="text-destructive">*</span></Label>
-                <Input value={formData.namaLengkap} onChange={e => handleInputChange("namaLengkap", e.target.value)} placeholder="Contoh: Akhmad Maulana" required className="h-10 rounded-lg focus:ring-primary shadow-sm text-sm font-normal" />
-              </div>
+        <form noValidate onSubmit={handleSubmit} className="space-y-6">
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tempat Lahir <span className="text-destructive">*</span></Label>
-                  <Input value={formData.tempatLahir} onChange={e => handleInputChange("tempatLahir", e.target.value)} required className="h-10 rounded-lg text-sm font-normal" />
+          {/* STEP 0: DYNAMIC INFO & BIAYA PREVIEW */}
+          {step === 0 && selectedLembaga && (
+            <div className="pt-2">
+              <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_8px_24px_rgba(0,0,0,0.06)] overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-300">
+                <div className="p-5 sm:p-7 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+                  <div>
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#1A4D2E] bg-[#1A4D2E]/10 px-2.5 py-1 rounded-full">
+                      {selectedLembaga.badge}
+                    </span>
+                    <h3 className="text-xl font-bold text-slate-800 mt-2">
+                      {selectedLembaga.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed max-w-2xl">
+                      {selectedLembaga.defaultDeskripsi}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/lembaga/${selectedLembaga.slug}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A4D2E] hover:underline shrink-0"
+                  >
+                    <span>Halaman Lengkap Lembaga</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tgl Lahir <span className="text-destructive">*</span></Label>
-                  <Input type="date" value={formData.tanggalLahir} onChange={e => handleInputChange("tanggalLahir", e.target.value)} required className="h-10 rounded-lg text-sm font-normal" />
+
+                <div className="p-5 sm:p-7 grid lg:grid-cols-12 gap-6 items-start">
+                  {/* Biaya Table */}
+                  <div className="lg:col-span-7 rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                    <div className="bg-linear-to-r from-amber-500 to-orange-500 px-5 py-3.5 flex items-center gap-3 text-white">
+                      {activeLogo ? (
+                        <div className="w-9 h-9 rounded-full bg-white p-1 relative overflow-hidden shrink-0">
+                          <Image
+                            src={activeLogo}
+                            alt={`Logo ${selectedLembaga.code}`}
+                            fill
+                            className="object-contain p-1"
+                            sizes="36px"
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                          <Coins className="w-4 h-4" />
+                        </div>
+                      )}
+                      <div>
+                        <h4 className="text-sm font-extrabold uppercase tracking-wide">
+                          Biaya Pendaftaran Santri Baru
+                        </h4>
+                        <p className="text-[11px] text-white/90">Jenjang {selectedLembaga.title}</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-[#0B5D46] text-white text-xs sm:text-sm">
+                      <div className="grid grid-cols-12 border-b border-white/25 bg-[#084937] font-bold uppercase text-[11px] tracking-wider">
+                        <div className="col-span-6 px-4 py-2.5 text-white/90">Komponen Biaya</div>
+                        <div className="col-span-6 px-4 py-2.5 text-amber-300 border-l border-white/25">
+                          {selectedLembaga.biaya.headerLabel}
+                        </div>
+                      </div>
+
+                      {selectedLembaga.biaya.items.map((item, idx) => (
+                        <div key={idx} className="border-b border-white/20 last:border-none">
+                          <div className="grid grid-cols-12">
+                            <div className="col-span-6 px-4 py-3 font-semibold">{item.label}</div>
+                            <div className="col-span-6 px-4 py-3 border-l border-white/25 font-bold">
+                              {item.nominal}
+                            </div>
+                          </div>
+                          {item.includes && item.includes.length > 0 && (
+                            <div className="border-t border-white/20 py-1.5">
+                              {item.includes.map((inc, i) => (
+                                <div key={i} className="grid grid-cols-12">
+                                  <div className="col-span-6 px-4 py-1 text-xs text-white/95">
+                                    {inc}
+                                  </div>
+                                  <div className="col-span-6 px-4 py-1 border-l border-white/25 flex items-center text-amber-300">
+                                    <Check className="w-3.5 h-3.5 stroke-3" />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {selectedLembaga.biaya.catatan && (
+                      <div className="px-4 py-2.5 bg-amber-50 border-t border-amber-100 text-[11px] text-amber-800 font-medium">
+                        * {selectedLembaga.biaya.catatan}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Program Highlights + CTA to Form */}
+                  <div className="lg:col-span-5 space-y-4 flex flex-col justify-between h-full">
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <BookOpen className="w-4 h-4 text-[#1A4D2E]" />
+                        Program Unggulan {selectedLembaga.code}
+                      </h4>
+                      <div className="space-y-2">
+                        {selectedLembaga.programUnggulan.map((prog, idx) => (
+                          <div
+                            key={idx}
+                            className="p-3 rounded-xl bg-slate-50 border border-slate-100"
+                          >
+                            <p className="text-xs font-bold text-slate-800">{prog.title}</p>
+                            <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                              {prog.description}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-2">
+                      <Button
+                        type="button"
+                        onClick={nextStep}
+                        className="bg-[#166534] hover:bg-[#133d24] w-full h-13 px-6 text-white rounded-xl font-bold text-sm sm:text-base group shadow-md transition-all duration-200"
+                      >
+                        Lanjut Isi Formulir {selectedLembaga.code}{" "}
+                        <ChevronRight className="w-5 h-5 ml-1.5 group-hover:translate-x-1 transition-transform" />
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Jenis Kelamin <span className="text-destructive">*</span></Label>
-                <Select required onValueChange={(v) => handleInputChange("jenisKelamin", v || "")} value={formData.jenisKelamin}>
-                  <SelectTrigger className="h-10 rounded-lg text-sm font-normal">
-                    <SelectValue placeholder="Pilih L/P" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Laki-laki">Laki-laki</SelectItem>
-                    <SelectItem value="Perempuan">Perempuan</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                  NISN {(formData.jenjang === "PAUD" || formData.jenjang === "MI") ? <span className="text-slate-300">(Opsional)</span> : <span className="text-destructive">*</span>}
-                </Label>
-                <Input
-                  value={formData.nisn}
-                  onChange={e => handleInputChange("nisn", e.target.value)}
-                  placeholder="10 digit NISN"
-                  required={formData.jenjang !== "PAUD" && formData.jenjang !== "MI"}
-                  className="h-10 rounded-lg text-sm font-normal"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">NIK <span className="text-slate-300">(Opsional)</span></Label>
-                <Input value={formData.nik} onChange={e => handleInputChange("nik", e.target.value)} placeholder="Sesuai KK" className="h-10 rounded-lg text-sm font-normal" />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                  Asal Sekolah {(formData.jenjang === "PAUD" || formData.jenjang === "MI") ? <span className="text-slate-300">(Opsional)</span> : <span className="text-destructive">*</span>}
-                </Label>
-                <Input
-                  value={formData.asalSekolah}
-                  onChange={e => handleInputChange("asalSekolah", e.target.value)}
-                  placeholder="Nama Sekolah Sebelumnya"
-                  required={formData.jenjang !== "PAUD" && formData.jenjang !== "MI"}
-                  className="h-10 rounded-lg text-sm font-normal"
-                />
-              </div>
-
-              <div className="md:col-span-2 space-y-1.5">
-                <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Alamat Lengkap <span className="text-destructive">*</span></Label>
-                <textarea
-                  required
-                  value={formData.alamat}
-                  onChange={e => handleInputChange("alamat", e.target.value)}
-                  className="flex min-h-17.5 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-normal"
-                  placeholder="Gunakan Alamat di Kartu Keluarga (Jalan, RT/RW, Desa, Kec, Kab)"
-                ></textarea>
               </div>
             </div>
+          )}
 
-            <div className="mt-8 flex justify-between items-center pt-5 border-t border-slate-50">
-              <button type="button" onClick={prevStep} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1.5 font-semibold uppercase text-[10px]">
-                <ChevronLeft className="w-3.5 h-3.5" /> Kembali
-              </button>
-              <Button type="button" onClick={nextStep} className="bg-primary px-7 h-10 rounded-lg font-bold text-[13px]">
-                Selanjutnya <ChevronRight className="w-3.5 h-3.5 ml-1" />
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 2: PART B - ORANG TUA/WALI */}
-        {step === 2 && (
-          <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
-            <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
-              <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><Users className="w-3.5 h-3.5" /></span>
-              Bagian B: Data Orang Tua / Wali
-            </h2>
-
-            <div className="space-y-6">
-              {/* Data Ayah */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
-                <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
-                  Data Ayah Kandung
-                </h4>
+          {/* STEP 1: PART A - DATA SANTRI */}
+          {step === 1 && (
+            <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
+              <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
+                <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><User className="w-3.5 h-3.5" /></span>
+                Bagian A: Data Calon Santri
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Ayah <span className="text-destructive">*</span></Label>
-                  <Input value={formData.namaAyah} onChange={e => handleInputChange("namaAyah", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Lengkap <span className="text-destructive">*</span></Label>
+                  <Input value={formData.namaLengkap} onChange={e => handleInputChange("namaLengkap", e.target.value)} placeholder="Contoh: Akhmad Maulana" required className="h-10 rounded-lg focus:ring-primary shadow-sm text-sm font-normal" />
                 </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tempat Lahir <span className="text-destructive">*</span></Label>
+                    <Input value={formData.tempatLahir} onChange={e => handleInputChange("tempatLahir", e.target.value)} required className="h-10 rounded-lg text-sm font-normal" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tgl Lahir <span className="text-destructive">*</span></Label>
+                    <Input type="date" value={formData.tanggalLahir} onChange={e => handleInputChange("tanggalLahir", e.target.value)} required className="h-10 rounded-lg text-sm font-normal" />
+                  </div>
+                </div>
+
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ayah <span className="text-destructive">*</span></Label>
-                  <Input value={formData.pekerjaanAyah} onChange={e => handleInputChange("pekerjaanAyah", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
-                </div>
-                <div className="md:col-span-2 space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Penghasilan Per Bulan <span className="text-destructive">*</span></Label>
-                  <Select required onValueChange={(v) => handleInputChange("penghasilanAyah", v || "")} value={formData.penghasilanAyah}>
-                    <SelectTrigger className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal">
-                      <SelectValue placeholder="Pilih Penghasilan" />
+                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Jenis Kelamin <span className="text-destructive">*</span></Label>
+                  <Select required onValueChange={(v) => handleInputChange("jenisKelamin", v || "")} value={formData.jenisKelamin}>
+                    <SelectTrigger className="h-10 rounded-lg text-sm font-normal">
+                      <SelectValue placeholder="Pilih L/P" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="2-3 Juta">Rp 2 Juta – Rp 3 Juta</SelectItem>
-                      <SelectItem value="3-4 Juta">Rp 3 Juta – Rp 4 Juta</SelectItem>
-                      <SelectItem value="4-5 Juta">Rp 4 Juta – Rp 5 Juta</SelectItem>
-                      <SelectItem value="> 5 Juta">Di atas Rp 5 Juta</SelectItem>
+                      <SelectItem value="Laki-laki">Laki-laki</SelectItem>
+                      <SelectItem value="Perempuan">Perempuan</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
 
-              {/* Data Ibu */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
-                <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
-                  Data Ibu Kandung
-                </h4>
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Ibu <span className="text-destructive">*</span></Label>
-                  <Input value={formData.namaIbu} onChange={e => handleInputChange("namaIbu", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                    NISN {(formData.jenjang === "PAUD" || formData.jenjang === "MI") ? <span className="text-slate-300">(Opsional)</span> : <span className="text-destructive">*</span>}
+                  </Label>
+                  <Input
+                    value={formData.nisn}
+                    onChange={e => handleInputChange("nisn", e.target.value)}
+                    placeholder="10 digit NISN"
+                    required={formData.jenjang !== "PAUD" && formData.jenjang !== "MI"}
+                    className="h-10 rounded-lg text-sm font-normal"
+                  />
                 </div>
+
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ibu <span className="text-slate-300">(Opsional)</span></Label>
-                  <Input value={formData.pekerjaanIbu} onChange={e => handleInputChange("pekerjaanIbu", e.target.value)} className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">NIK <span className="text-slate-300">(Opsional)</span></Label>
+                  <Input value={formData.nik} onChange={e => handleInputChange("nik", e.target.value)} placeholder="Sesuai KK" className="h-10 rounded-lg text-sm font-normal" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                    Asal Sekolah {(formData.jenjang === "PAUD" || formData.jenjang === "MI") ? <span className="text-slate-300">(Opsional)</span> : <span className="text-destructive">*</span>}
+                  </Label>
+                  <Input
+                    value={formData.asalSekolah}
+                    onChange={e => handleInputChange("asalSekolah", e.target.value)}
+                    placeholder="Nama Sekolah Sebelumnya"
+                    required={formData.jenjang !== "PAUD" && formData.jenjang !== "MI"}
+                    className="h-10 rounded-lg text-sm font-normal"
+                  />
+                </div>
+
+                <div className="md:col-span-2 space-y-1.5">
+                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Alamat Lengkap <span className="text-destructive">*</span></Label>
+                  <textarea
+                    required
+                    value={formData.alamat}
+                    onChange={e => handleInputChange("alamat", e.target.value)}
+                    className="flex min-h-17.5 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-normal"
+                    placeholder="Gunakan Alamat di Kartu Keluarga (Jalan, RT/RW, Desa, Kec, Kab)"
+                  ></textarea>
                 </div>
               </div>
 
-              <div className="space-y-3 pt-2">
-                <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nomor HP/WhatsApp Wali (Aktif) <span className="text-destructive">*</span></Label>
-                <Input
-                  value={formData.noHpWali}
-                  onChange={e => handleInputChange("noHpWali", e.target.value)}
-                  placeholder="08xxxxxxxxxx"
-                  required
-                  className="h-10 rounded-lg bg-white border-slate-200 focus:bg-white transition-all text-sm font-normal"
-                />
-              </div>
-            </div>
-
-            <div className="mt-8 flex justify-between items-center pt-5 border-t border-slate-50">
-              <button type="button" onClick={prevStep} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1.5 font-semibold uppercase text-[10px]">
-                <ChevronLeft className="w-3.5 h-3.5" /> Kembali
-              </button>
-              <Button type="button" onClick={nextStep} className="bg-primary px-7 h-10 rounded-lg font-bold text-[13px]">
-                Selanjutnya <ChevronRight className="w-3.5 h-3.5 ml-1" />
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 3: PART C - ADMINISTRASI (UPLOAD) */}
-        {step === 3 && (
-          <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
-            <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
-              <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><FolderOpen className="w-3.5 h-3.5" /></span>
-              Bagian C: Berkas Administrasi
-            </h2>
-
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                {/* KK Upload */}
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Scan Kartu Keluarga (Opsional)</Label>
-                  <div className={`relative border border-dashed rounded-lg p-3.5 transition-all ${files.fileKK ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
-                    <input type="file" onChange={e => handleFileChange("fileKK", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*,.pdf" />
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded flex items-center justify-center ${files.fileKK ? 'bg-primary text-white' : 'bg-slate-50 text-slate-300'}`}>
-                        {files.fileKK ? <CheckCircle2 className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />}
-                      </div>
-                      <div className="flex-1 overflow-hidden">
-                        <p className={`font-semibold text-[11px] truncate ${files.fileKK ? 'text-primary' : 'text-slate-500'}`}>{files.fileKK ? files.fileKK.name : "Pilih File"}</p>
-                        <p className="text-[9px] text-slate-300 uppercase">JPG/PNG/PDF</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Akta Upload */}
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Scan Akta Kelahiran (Opsional)</Label>
-                  <div className={`relative border border-dashed rounded-lg p-3.5 transition-all ${files.fileAkta ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
-                    <input type="file" onChange={e => handleFileChange("fileAkta", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*,.pdf" />
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded flex items-center justify-center ${files.fileAkta ? 'bg-primary text-white' : 'bg-slate-50 text-slate-300'}`}>
-                        {files.fileAkta ? <CheckCircle2 className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />}
-                      </div>
-                      <div className="flex-1 overflow-hidden">
-                        <p className={`font-semibold text-[11px] truncate ${files.fileAkta ? 'text-primary' : 'text-slate-500'}`}>{files.fileAkta ? files.fileAkta.name : "Pilih File"}</p>
-                        <p className="text-[9px] text-slate-300 uppercase">JPG/PNG/PDF</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Ijazah Upload */}
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Scan Ijazah Terakhir (Opsional)</Label>
-                  <div className={`relative border border-dashed rounded-lg p-3.5 transition-all ${files.fileIjazah ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
-                    <input type="file" onChange={e => handleFileChange("fileIjazah", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*,.pdf" />
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded flex items-center justify-center ${files.fileIjazah ? 'bg-primary text-white' : 'bg-slate-50 text-slate-300'}`}>
-                        {files.fileIjazah ? <CheckCircle2 className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />}
-                      </div>
-                      <div className="flex-1 overflow-hidden">
-                        <p className={`font-semibold text-[11px] truncate ${files.fileIjazah ? 'text-primary' : 'text-slate-500'}`}>{files.fileIjazah ? files.fileIjazah.name : "Pilih File"}</p>
-                        <p className="text-[9px] text-slate-300 uppercase">JPG/PNG/PDF</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Foto Upload */}
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pas Foto 3x4 (Opsional)</Label>
-                  <div className={`relative border border-dashed rounded-lg p-3.5 transition-all ${files.fileFoto ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
-                    <input type="file" onChange={e => handleFileChange("fileFoto", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*" />
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded flex items-center justify-center ${files.fileFoto ? 'bg-primary text-white' : 'bg-slate-50 text-slate-300'}`}>
-                        {files.fileFoto ? <CheckCircle2 className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
-                      </div>
-                      <div className="flex-1 overflow-hidden">
-                        <p className={`font-semibold text-[11px] truncate ${files.fileFoto ? 'text-primary' : 'text-slate-500'}`}>{files.fileFoto ? files.fileFoto.name : "Unggah Foto"}</p>
-                        <p className="text-[9px] text-slate-300 uppercase">JPG atau PNG</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 flex justify-between items-center pt-5 border-t border-slate-50">
-              <button type="button" onClick={prevStep} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1.5 font-semibold uppercase text-[10px]">
-                <ChevronLeft className="w-3.5 h-3.5" /> Kembali
-              </button>
-              <Button type="button" onClick={nextStep} className="bg-primary px-7 h-10 rounded-lg font-bold text-[13px]">
-                Selanjutnya <ChevronRight className="w-3.5 h-3.5 ml-1" />
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 4: PART D - PEMBAYARAN */}
-        {step === 4 && (
-          <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
-            <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
-              <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><Wallet className="w-3.5 h-3.5" /></span>
-              Bagian D: Detail Pembayaran
-            </h2>
-
-            <div className="bg-slate-50 p-5 rounded-xl border border-slate-100 mb-6 overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-5 opacity-[0.03]">
-                <CreditCard className="w-20 h-20" />
-              </div>
-              <div className="flex items-center gap-1.5 text-gold font-bold text-[9px] uppercase tracking-widest mb-2">
-                <AlertCircle className="w-3 h-3" /> Rekening Pembayaran PSB
-              </div>
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3">
-                <div className="space-y-1">
-                  <p className="text-sm md:text-base font-bold text-primary tracking-tight whitespace-pre-line">
-                    {rekening}
-                  </p>
-                  <p className="text-[10px] font-semibold text-slate-400">
-                    Silakan transfer sesuai nominal yang ditentukan.
-                  </p>
-                </div>
-                <div className="bg-white border border-slate-200 px-3.5 py-2 rounded-xl text-primary font-black text-sm shadow-sm whitespace-nowrap">
-                  Rp {(Number(biaya.toString().replace(/\D/g, "")) || 200000).toLocaleString("id-ID")}
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Rek. Pengirim <span className="text-destructive">*</span></Label>
-                <Input value={formData.namaPengirim} onChange={e => handleInputChange("namaPengirim", e.target.value)} placeholder="Nama yang tertera di bukti" required className="h-10 rounded-lg text-sm font-normal" />
-              </div>
-
-              <div className="space-y-3">
-                <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Bukti Transfer (Screenshot/Foto) <span className="text-destructive">*</span></Label>
-                <div className={`relative border border-dashed rounded-xl p-6 transition-all flex flex-col items-center justify-center text-center ${files.fileBukti ? 'border-primary bg-primary/5' : 'border-slate-100'}`}>
-                  <input type="file" onChange={e => handleFileChange("fileBukti", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*" />
-
-                  {files.fileBukti ? (
-                    <>
-                      <CheckCircle2 className="w-7 h-7 text-primary mb-1.5" />
-                      <p className="font-semibold text-primary text-[11px] truncate max-w-45">{files.fileBukti.name}</p>
-                      <button type="button" className="text-[9px] text-slate-400 underline mt-0.5">Ganti File</button>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-10 h-10 bg-slate-50 text-slate-200 rounded-full flex items-center justify-center mb-2.5">
-                        <UploadCloud className="w-5 h-5" />
-                      </div>
-                      <p className="font-semibold text-slate-500 text-[11px]">Unggah Bukti Transfer</p>
-                      <p className="text-[8.5px] text-slate-300 mt-0.5 uppercase tracking-wide">MAX 3MB (JPG/PNG)</p>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-slate-50/50 p-5 rounded-xl border border-slate-100 text-left mb-6 mt-8">
-              <div className="flex items-start gap-3">
-                <Checkbox
-                  id="pernyataan"
-                  checked={formData.pernyataanCorrect}
-                  onCheckedChange={(checked) => handleInputChange("pernyataanCorrect", !!checked)}
-                  className="mt-0.5 w-5 h-5 rounded border-primary text-primary"
-                />
-                <Label htmlFor="pernyataan" className="text-[12px] text-slate-600 leading-relaxed cursor-pointer font-normal">
-                  Saya menyatakan bahwa seluruh data yang diisi adalah **benar dan valid**
-                </Label>
-              </div>
-            </div>
-
-            {formError && (
-              <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm font-semibold animate-in zoom-in-95">
-                {formError}
-              </div>
-            )}
-
-            <div className="flex flex-col md:flex-row justify-between items-center gap-4 pt-5 border-t border-slate-50">
-              <div className="flex items-center gap-4 w-full md:w-auto justify-center md:justify-start">
+              <div className="mt-8 flex justify-between items-center pt-5 border-t border-slate-50">
                 <button type="button" onClick={prevStep} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1.5 font-semibold uppercase text-[10px]">
                   <ChevronLeft className="w-3.5 h-3.5" /> Kembali
                 </button>
-                <span className="text-slate-300">|</span>
-                <button type="button" onClick={resetForm} className="text-destructive/80 hover:text-destructive transition-colors font-semibold uppercase text-[10px]">
-                  Kosongkan
-                </button>
+                <Button type="button" onClick={nextStep} className="bg-primary px-7 h-10 rounded-lg font-bold text-[13px]">
+                  Selanjutnya <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                </Button>
               </div>
-              <Button
-                type="button"
-                onClick={handleSubmit}
-                disabled={isSubmitting || !formData.pernyataanCorrect}
-                className="w-full md:w-auto px-10 bg-primary hover:bg-[#133d24] text-white font-bold h-12 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
-              >
-                {isSubmitting ? "Mengirim..." : <>Daftar Sekarang <CheckCircle2 className="w-4 h-4 ml-1" /></>}
-              </Button>
             </div>
-          </div>
-        )}
+          )}
 
-      </form>
+          {/* STEP 2: PART B - ORANG TUA/WALI */}
+          {step === 2 && (
+            <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
+              <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
+                <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><Users className="w-3.5 h-3.5" /></span>
+                Bagian B: Data Orang Tua / Wali
+              </h2>
+
+              <div className="space-y-6">
+                {/* Data Ayah */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
+                  <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
+                    Data Ayah Kandung
+                  </h4>
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Ayah <span className="text-destructive">*</span></Label>
+                    <Input value={formData.namaAyah} onChange={e => handleInputChange("namaAyah", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ayah <span className="text-destructive">*</span></Label>
+                    <Input value={formData.pekerjaanAyah} onChange={e => handleInputChange("pekerjaanAyah", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                  </div>
+                  <div className="md:col-span-2 space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Penghasilan Per Bulan <span className="text-destructive">*</span></Label>
+                    <Select required onValueChange={(v) => handleInputChange("penghasilanAyah", v || "")} value={formData.penghasilanAyah}>
+                      <SelectTrigger className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal">
+                        <SelectValue placeholder="Pilih Penghasilan" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="2-3 Juta">Rp 2 Juta – Rp 3 Juta</SelectItem>
+                        <SelectItem value="3-4 Juta">Rp 3 Juta – Rp 4 Juta</SelectItem>
+                        <SelectItem value="4-5 Juta">Rp 4 Juta – Rp 5 Juta</SelectItem>
+                        <SelectItem value="> 5 Juta">Di atas Rp 5 Juta</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Data Ibu */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
+                  <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
+                    Data Ibu Kandung
+                  </h4>
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Ibu <span className="text-destructive">*</span></Label>
+                    <Input value={formData.namaIbu} onChange={e => handleInputChange("namaIbu", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ibu <span className="text-slate-300">(Opsional)</span></Label>
+                    <Input value={formData.pekerjaanIbu} onChange={e => handleInputChange("pekerjaanIbu", e.target.value)} className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-2">
+                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nomor HP/WhatsApp Wali (Aktif) <span className="text-destructive">*</span></Label>
+                  <Input
+                    value={formData.noHpWali}
+                    onChange={e => handleInputChange("noHpWali", e.target.value)}
+                    placeholder="08xxxxxxxxxx"
+                    required
+                    className="h-10 rounded-lg bg-white border-slate-200 focus:bg-white transition-all text-sm font-normal"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-8 flex justify-between items-center pt-5 border-t border-slate-50">
+                <button type="button" onClick={prevStep} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1.5 font-semibold uppercase text-[10px]">
+                  <ChevronLeft className="w-3.5 h-3.5" /> Kembali
+                </button>
+                <Button type="button" onClick={nextStep} className="bg-primary px-7 h-10 rounded-lg font-bold text-[13px]">
+                  Selanjutnya <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: PART C - ADMINISTRASI (UPLOAD) */}
+          {step === 3 && (
+            <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
+              <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
+                <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><FolderOpen className="w-3.5 h-3.5" /></span>
+                Bagian C: Berkas Administrasi
+              </h2>
+
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  {/* KK Upload */}
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Scan Kartu Keluarga (Opsional)</Label>
+                    <div className={`relative border border-dashed rounded-lg p-3.5 transition-all ${files.fileKK ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
+                      <input type="file" onChange={e => handleFileChange("fileKK", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*,.pdf" />
+                      <div className="flex items-center gap-3">
+                        <div className={`w-8 h-8 rounded flex items-center justify-center ${files.fileKK ? 'bg-primary text-white' : 'bg-slate-50 text-slate-300'}`}>
+                          {files.fileKK ? <CheckCircle2 className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />}
+                        </div>
+                        <div className="flex-1 overflow-hidden">
+                          <p className={`font-semibold text-[11px] truncate ${files.fileKK ? 'text-primary' : 'text-slate-500'}`}>{files.fileKK ? files.fileKK.name : "Pilih File"}</p>
+                          <p className="text-[9px] text-slate-300 uppercase">JPG/PNG/PDF</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Akta Upload */}
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Scan Akta Kelahiran (Opsional)</Label>
+                    <div className={`relative border border-dashed rounded-lg p-3.5 transition-all ${files.fileAkta ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
+                      <input type="file" onChange={e => handleFileChange("fileAkta", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*,.pdf" />
+                      <div className="flex items-center gap-3">
+                        <div className={`w-8 h-8 rounded flex items-center justify-center ${files.fileAkta ? 'bg-primary text-white' : 'bg-slate-50 text-slate-300'}`}>
+                          {files.fileAkta ? <CheckCircle2 className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />}
+                        </div>
+                        <div className="flex-1 overflow-hidden">
+                          <p className={`font-semibold text-[11px] truncate ${files.fileAkta ? 'text-primary' : 'text-slate-500'}`}>{files.fileAkta ? files.fileAkta.name : "Pilih File"}</p>
+                          <p className="text-[9px] text-slate-300 uppercase">JPG/PNG/PDF</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Ijazah Upload */}
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Scan Ijazah Terakhir (Opsional)</Label>
+                    <div className={`relative border border-dashed rounded-lg p-3.5 transition-all ${files.fileIjazah ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
+                      <input type="file" onChange={e => handleFileChange("fileIjazah", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*,.pdf" />
+                      <div className="flex items-center gap-3">
+                        <div className={`w-8 h-8 rounded flex items-center justify-center ${files.fileIjazah ? 'bg-primary text-white' : 'bg-slate-50 text-slate-300'}`}>
+                          {files.fileIjazah ? <CheckCircle2 className="w-4 h-4" /> : <UploadCloud className="w-4 h-4" />}
+                        </div>
+                        <div className="flex-1 overflow-hidden">
+                          <p className={`font-semibold text-[11px] truncate ${files.fileIjazah ? 'text-primary' : 'text-slate-500'}`}>{files.fileIjazah ? files.fileIjazah.name : "Pilih File"}</p>
+                          <p className="text-[9px] text-slate-300 uppercase">JPG/PNG/PDF</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Foto Upload */}
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pas Foto 3x4 (Opsional)</Label>
+                    <div className={`relative border border-dashed rounded-lg p-3.5 transition-all ${files.fileFoto ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
+                      <input type="file" onChange={e => handleFileChange("fileFoto", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*" />
+                      <div className="flex items-center gap-3">
+                        <div className={`w-8 h-8 rounded flex items-center justify-center ${files.fileFoto ? 'bg-primary text-white' : 'bg-slate-50 text-slate-300'}`}>
+                          {files.fileFoto ? <CheckCircle2 className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
+                        </div>
+                        <div className="flex-1 overflow-hidden">
+                          <p className={`font-semibold text-[11px] truncate ${files.fileFoto ? 'text-primary' : 'text-slate-500'}`}>{files.fileFoto ? files.fileFoto.name : "Unggah Foto"}</p>
+                          <p className="text-[9px] text-slate-300 uppercase">JPG atau PNG</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-8 flex justify-between items-center pt-5 border-t border-slate-50">
+                <button type="button" onClick={prevStep} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1.5 font-semibold uppercase text-[10px]">
+                  <ChevronLeft className="w-3.5 h-3.5" /> Kembali
+                </button>
+                <Button type="button" onClick={nextStep} className="bg-primary px-7 h-10 rounded-lg font-bold text-[13px]">
+                  Selanjutnya <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 4: PART D - PEMBAYARAN */}
+          {step === 4 && (
+            <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
+              <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
+                <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><Wallet className="w-3.5 h-3.5" /></span>
+                Bagian D: Detail Pembayaran
+              </h2>
+
+              <div className="bg-slate-50 p-5 rounded-xl border border-slate-100 mb-6 overflow-hidden relative">
+                <div className="absolute top-0 right-0 p-5 opacity-[0.03]">
+                  <CreditCard className="w-20 h-20" />
+                </div>
+                <div className="flex items-center gap-1.5 text-gold font-bold text-[9px] uppercase tracking-widest mb-2">
+                  <AlertCircle className="w-3 h-3" /> Rekening Pembayaran PSB
+                </div>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3">
+                  <div className="space-y-1">
+                    <p className="text-sm md:text-base font-bold text-primary tracking-tight whitespace-pre-line">
+                      {rekening}
+                    </p>
+                    <p className="text-[10px] font-semibold text-slate-400">
+                      Silakan transfer sesuai nominal yang ditentukan.
+                    </p>
+                  </div>
+                  <div className="bg-white border border-slate-200 px-3.5 py-2 rounded-xl text-primary font-black text-sm shadow-sm whitespace-nowrap">
+                    Rp {(Number(biaya.toString().replace(/\D/g, "")) || 200000).toLocaleString("id-ID")}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Rek. Pengirim <span className="text-destructive">*</span></Label>
+                  <Input value={formData.namaPengirim} onChange={e => handleInputChange("namaPengirim", e.target.value)} placeholder="Nama yang tertera di bukti" required className="h-10 rounded-lg text-sm font-normal" />
+                </div>
+
+                <div className="space-y-3">
+                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Bukti Transfer (Screenshot/Foto) <span className="text-destructive">*</span></Label>
+                  <div className={`relative border border-dashed rounded-xl p-6 transition-all flex flex-col items-center justify-center text-center ${files.fileBukti ? 'border-primary bg-primary/5' : 'border-slate-100'}`}>
+                    <input type="file" onChange={e => handleFileChange("fileBukti", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*" />
+
+                    {files.fileBukti ? (
+                      <>
+                        <CheckCircle2 className="w-7 h-7 text-primary mb-1.5" />
+                        <p className="font-semibold text-primary text-[11px] truncate max-w-45">{files.fileBukti.name}</p>
+                        <button type="button" className="text-[9px] text-slate-400 underline mt-0.5">Ganti File</button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-10 h-10 bg-slate-50 text-slate-200 rounded-full flex items-center justify-center mb-2.5">
+                          <UploadCloud className="w-5 h-5" />
+                        </div>
+                        <p className="font-semibold text-slate-500 text-[11px]">Unggah Bukti Transfer</p>
+                        <p className="text-[8.5px] text-slate-300 mt-0.5 uppercase tracking-wide">MAX 3MB (JPG/PNG)</p>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-slate-50/50 p-5 rounded-xl border border-slate-100 text-left mb-6 mt-8">
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id="pernyataan"
+                    checked={formData.pernyataanCorrect}
+                    onCheckedChange={(checked) => handleInputChange("pernyataanCorrect", !!checked)}
+                    className="mt-0.5 w-5 h-5 rounded border-primary text-primary"
+                  />
+                  <Label htmlFor="pernyataan" className="text-[12px] text-slate-600 leading-relaxed cursor-pointer font-normal">
+                    Saya menyatakan bahwa seluruh data yang diisi adalah **benar dan valid**
+                  </Label>
+                </div>
+              </div>
+
+              {formError && (
+                <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm font-semibold animate-in zoom-in-95">
+                  {formError}
+                </div>
+              )}
+
+              <div className="flex flex-col md:flex-row justify-between items-center gap-4 pt-5 border-t border-slate-50">
+                <div className="flex items-center gap-4 w-full md:w-auto justify-center md:justify-start">
+                  <button type="button" onClick={prevStep} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1.5 font-semibold uppercase text-[10px]">
+                    <ChevronLeft className="w-3.5 h-3.5" /> Kembali
+                  </button>
+                  <span className="text-slate-300">|</span>
+                  <button type="button" onClick={resetForm} className="text-destructive/80 hover:text-destructive transition-colors font-semibold uppercase text-[10px]">
+                    Kosongkan
+                  </button>
+                </div>
+                <Button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={isSubmitting || !formData.pernyataanCorrect}
+                  className="w-full md:w-auto px-10 bg-primary hover:bg-[#133d24] text-white font-bold h-12 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
+                >
+                  {isSubmitting ? "Mengirim..." : <>Daftar Sekarang <CheckCircle2 className="w-4 h-4 ml-1" /></>}
+                </Button>
+              </div>
+            </div>
+          )}
+
+        </form>
+      </div>
     </div>
   );
 }

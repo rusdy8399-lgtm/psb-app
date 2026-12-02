@@ -1,9 +1,9 @@
-import { getSiteSettings, getActiveSliders } from "@/lib/data-fetching";
+import { getSiteSettings, getActiveSliders, getKegiatanList } from "@/lib/data-fetching";
 import { HeroSlider } from "@/components/public/HeroSlider";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Users, Trophy, GraduationCap, ArrowRight, Library, Languages } from "lucide-react";
+import { BookOpen, Users, Trophy, GraduationCap, ArrowRight, Library, Languages, Calendar, Newspaper } from "lucide-react";
 import { resolveMediaUrl } from "@/lib/utils";
 import { BatikOverlay } from "@/components/public/BatikPattern";
 
@@ -29,11 +29,13 @@ export const metadata = {
 };
 
 export default async function Home() {
-  // Fetch site settings and active sliders in parallel
-  const [settings, sliders] = await Promise.all([
+  // Fetch site settings, active sliders, and latest activities in parallel
+  const [settings, sliders, kegiatanList] = await Promise.all([
     getSiteSettings(),
-    getActiveSliders()
+    getActiveSliders(),
+    getKegiatanList(),
   ]);
+  const latestKegiatan = kegiatanList.slice(0, 3);
 
   // Default slide if DB is empty (shouldn't happen with seed)
   const defaultSliders = [
@@ -177,100 +179,82 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Jenjang Pendidikan */}
-      <section className="py-14 bg-linear-to-b from-sky-50/70 via-white to-white border-t border-gray-100 content-visibility-auto">
+      {/* Kabar & Kegiatan Terbaru */}
+      <section className="py-14 bg-white border-t border-gray-100 content-visibility-auto">
         <div className="max-w-6xl mx-auto px-4">
-          <div className="relative rounded-3xl bg-linear-to-br from-[#38BDF8] via-[#2B7DE9] to-[#1D4ED8] p-6 sm:p-8 md:p-10 pt-12 md:pt-14 shadow-xl border-2 border-white/70">
-            {/* Top Center Pill Badge */}
-            <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-20">
-              <div className="px-6 sm:px-8 py-2 rounded-full bg-linear-to-r from-[#60A5FA] via-[#38BDF8] to-[#2563EB] border-2 border-white/80 shadow-md whitespace-nowrap">
-                <h2 className="text-sm sm:text-base md:text-lg font-extrabold uppercase tracking-wider text-white drop-shadow-xs">
-                  Jenjang Pendidikan
-                </h2>
-              </div>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="text-xs uppercase tracking-wide text-[#1A4D2E] font-semibold">
+                Kabar Pesantren
+              </span>
+              <h2 className="text-xl md:text-2xl lg:text-3xl font-semibold text-gray-800 leading-tight mt-1">
+                Kabar &amp; Kegiatan Terbaru
+              </h2>
+              <p className="text-sm md:text-base text-gray-600 leading-relaxed mt-1.5 max-w-xl">
+                Ikuti informasi terbaru, aktivitas santri, dan prestasi Pondok Pesantren Bali Bina Insani.
+              </p>
             </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-12 sm:gap-6 pt-6">
-              {[
-                {
-                  slug: "paud",
-                  code: "PAUD",
-                  sub: "BALI BINA INSANI",
-                  levelHint: "Usia Min. 3 Thn",
-                  logoUrl: settings?.paudLogoUrl,
-                  cardBg: "bg-linear-to-b from-[#F9B16E] to-[#EE964B]",
-                },
-                {
-                  slug: "mi",
-                  code: "MI",
-                  sub: "BALI BINA INSANI",
-                  levelHint: "Setara SD",
-                  logoUrl: settings?.miLogoUrl || "/logo-mi.jpg",
-                  cardBg: "bg-linear-to-b from-[#237A6B] to-[#17584D]",
-                },
-                {
-                  slug: "mts",
-                  code: "MTS",
-                  sub: "BALI BINA INSANI",
-                  levelHint: "Setara SMP",
-                  logoUrl: settings?.mtsLogoUrl,
-                  cardBg: "bg-linear-to-b from-[#4DA6E8] to-[#2F89D1]",
-                },
-                {
-                  slug: "ma",
-                  code: "MA",
-                  sub: "BALI BINA INSANI",
-                  levelHint: "Setara SMA",
-                  logoUrl: settings?.maLogoUrl,
-                  cardBg: "bg-linear-to-b from-[#334F9E] to-[#243978]",
-                },
-              ].map((item) => (
-                <Link
-                  key={item.code}
-                  href={`/lembaga/${item.slug}`}
-                  className={`group relative ${item.cardBg} rounded-2xl border-2 border-white/90 shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 pt-12 pb-5 px-3 sm:px-4 text-center flex flex-col items-center justify-between`}
-                >
-                  {/* Floating Logo Badge */}
-                  <div className="absolute -top-9 left-1/2 -translate-x-1/2 w-18 h-18 sm:w-20 sm:h-20 flex items-center justify-center">
-                    {item.logoUrl ? (
-                      <div className="w-full h-full rounded-full bg-white/95 p-1.5 shadow-md border-2 border-white relative overflow-hidden group-hover:scale-105 transition-transform">
-                        <Image
-                          src={item.logoUrl}
-                          alt={`Logo ${item.code}`}
-                          fill
-                          className="object-contain p-1.5"
-                          sizes="80px"
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white shadow-md border-2 border-white flex flex-col items-center justify-center group-hover:scale-105 transition-transform">
-                        <span className="text-sm sm:text-base font-black text-[#1A4D2E] leading-none">
-                          {item.code}
-                        </span>
-                        <span className="text-[8px] font-bold text-slate-400 uppercase mt-0.5">
-                          {item.levelHint}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="w-full">
-                    <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-sm">
-                      {item.code}
-                    </h3>
-                    <p className="text-[11px] sm:text-xs font-extrabold text-white/95 uppercase tracking-wide mt-0.5 drop-shadow-xs">
-                      {item.sub}
-                    </p>
-                  </div>
-
-                  <div className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-white/90 bg-white/15 group-hover:bg-white group-hover:text-slate-800 px-3 py-1 rounded-full transition-colors">
-                    <span>Program &amp; Biaya</span>
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <Link
+              href="/kegiatan"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A4D2E] hover:text-green-700 transition-colors shrink-0"
+            >
+              <span>Lihat Semua Kegiatan</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
+
+          {latestKegiatan.length > 0 ? (
+            <div className="grid md:grid-cols-3 gap-6">
+              {latestKegiatan.map((item) => {
+                const imgUrl = resolveMediaUrl(item.fotoUrl);
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/kegiatan/${item.slug || item.id}`}
+                    className="group rounded-2xl overflow-hidden border border-gray-100 bg-white shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col"
+                  >
+                    <div className="relative aspect-16/10 w-full bg-slate-100 overflow-hidden">
+                      {imgUrl ? (
+                        <Image
+                          src={imgUrl}
+                          alt={item.judul}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          sizes="(max-width: 768px) 100vw, 380px"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-slate-300">
+                          <Newspaper className="w-10 h-10" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1A4D2E] bg-[#1A4D2E]/10 px-2.5 py-0.5 rounded-full">
+                          <Calendar className="w-3 h-3" />
+                          <span>{item.tanggal}</span>
+                        </div>
+                        <h3 className="text-base font-semibold text-gray-800 group-hover:text-[#1A4D2E] transition-colors mt-2.5 line-clamp-2 leading-snug">
+                          {item.judul}
+                        </h3>
+                        <p className="text-sm text-gray-500 mt-2 line-clamp-2 leading-relaxed">
+                          {item.deskripsi}
+                        </p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-[#1A4D2E]">
+                        <span>Baca Selengkapnya</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-gray-200 p-10 text-center text-sm text-gray-500">
+              Belum ada kabar kegiatan yang dipublikasikan.
+            </div>
+          )}
         </div>
       </section>
 
@@ -316,7 +300,7 @@ export default async function Home() {
               Daftarkan Putra-Putri Anda Sekarang
             </h2>
             <p className="relative text-sm md:text-base text-white/85 mt-4 max-w-xl mx-auto leading-relaxed">
-              Bergabunglah bersama kami untuk mencetak generasi yang Qur&apos;ani, Berilmu, dan Berkarakter.
+              Bergabunglah bersama kami untuk mencetak generasi yang Qur&apos;ani, Berilmu, dan Berkarakter. Tersedia jenjang pendidikan PAUD, MI, MTs, dan MA.
             </p>
             <div className="relative mt-7">
               <Link href="/pendaftaran">

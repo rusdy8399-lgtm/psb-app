@@ -33,7 +33,7 @@ export default async function PPDBPage({
       : "";
 
   return (
-    <div className="bg-background min-h-screen pt-8 pb-32">
+    <div className="bg-slate-50/70 min-h-screen pb-24">
       <PPDBForm settings={settings || null} initialJenjang={initialJenjang} />
     </div>
   );
