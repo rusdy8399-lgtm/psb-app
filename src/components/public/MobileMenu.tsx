@@ -71,7 +71,7 @@ export function MobileMenu({ navLinks, pathname, setIsOpen }: MobileMenuProps) {
         {/* Bottom CTA Button */}
         <div className="pt-4 border-t border-white/10">
           <Link href="/pendaftaran" onClick={() => setIsOpen(false)}>
-            <Button className="w-full bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-green-950 font-bold text-sm md:text-base px-5 py-3.5 h-auto rounded-xl shadow-lg shadow-black/25 transition-all uppercase tracking-wider border border-amber-200/50">
+            <Button className="w-full bg-linear-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-green-950 font-bold text-sm md:text-base px-5 py-3.5 h-auto rounded-xl shadow-lg shadow-black/25 transition-all uppercase tracking-wider border border-amber-200/50">
               Daftar PSB Sekarang
             </Button>
           </Link>

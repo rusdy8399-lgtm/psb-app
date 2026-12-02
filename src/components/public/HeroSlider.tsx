@@ -108,9 +108,9 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
       <CarouselContent className="-ml-0">
         {data.map((slide, index) => (
           <CarouselItem key={slide.id} className="pl-0 border-none outline-none">
-            <section className="relative w-full flex flex-col md:flex-row md:items-center overflow-hidden bg-[#1A4D2E] md:h-[650px] contain-layout-paint">
+            <section className="relative w-full flex flex-col md:flex-row md:items-center overflow-hidden bg-[#1A4D2E] md:h-162.5 contain-layout-paint">
               {/* Photo or Video Container: Dedicated 16:9 Aspect Ratio on Mobile & Fullcover Background on Desktop */}
-              <div className="relative w-full aspect-[16/9] sm:aspect-[2/1] md:aspect-auto md:absolute md:inset-0 z-0 overflow-hidden shrink-0 shadow-sm md:shadow-none bg-black">
+              <div className="relative w-full aspect-video sm:aspect-2/1 md:aspect-auto md:absolute md:inset-0 z-0 overflow-hidden shrink-0 shadow-sm md:shadow-none bg-black">
                 <div className="w-full h-full md:absolute md:inset-0">
                   {shouldRenderImage(index) && slide.bgImageUrl && (() => {
                     const mediaUrl = resolveMediaUrl(slide.bgImageUrl);
@@ -183,15 +183,15 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
                 )}
 
                 {/* Gradient Overlay for Desktop (and soft gradient for mobile image base) */}
-                <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent z-10 pointer-events-none" />
-                <div className="md:hidden absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10 z-10 pointer-events-none" />
+                <div className="hidden md:block absolute inset-0 bg-linear-to-r from-black/85 via-black/50 to-transparent z-10 pointer-events-none" />
+                <div className="md:hidden absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-black/10 z-10 pointer-events-none" />
               </div>
 
               {/* Text Content & Action Buttons */}
               <div className="container relative mx-auto px-5 pt-6 pb-14 md:px-12 md:py-0 z-20 md:h-full flex items-center">
                 <div className="flex flex-col md:flex-row items-center w-full justify-between">
                   {/* Text Content */}
-                  <div className="w-full md:max-w-[600px] flex flex-col items-start text-left space-y-3 md:space-y-6 animate-in fade-in slide-in-from-left-12 duration-1000">
+                  <div className="w-full md:max-w-150 flex flex-col items-start text-left space-y-3 md:space-y-6 animate-in fade-in slide-in-from-left-12 duration-1000">
                     {slide.badge && (
                       <span className="badge-gold-elegan text-[11px] md:text-[12px] uppercase tracking-[1.5px] font-bold font-sans">
                         {slide.badge}
@@ -199,7 +199,7 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
                     )}
 
                     <div className="space-y-1.5 md:space-y-4">
-                      <h1 className="text-[24px] sm:text-[28px] md:text-[32px] font-sans font-bold text-white leading-[1.25] tracking-normal mb-1">
+                      <h1 className="text-[24px] sm:text-[28px] md:text-[32px] font-sans font-bold text-white leading-tight tracking-normal mb-1">
                         {slide.title.includes('<br />') ? (
                           slide.title.split('<br />').map((t, i) => (
                             <React.Fragment key={i}>
@@ -212,7 +212,7 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
                       </h1>
 
                       {slide.subtitle && (
-                        <p className="text-[13px] sm:text-[14px] md:text-[16px] text-white/85 font-sans font-normal max-w-[500px] leading-relaxed line-clamp-2 md:line-clamp-none">
+                        <p className="text-[13px] sm:text-[14px] md:text-[16px] text-white/85 font-sans font-normal max-w-125 leading-relaxed line-clamp-2 md:line-clamp-none">
                           {slide.subtitle?.includes('<br />') ? (
                             slide.subtitle.split('<br />').map((s, i) => (
                               <React.Fragment key={i}>
@@ -228,7 +228,7 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
 
                     <div className="pt-2 md:pt-6 w-full flex flex-col sm:flex-row gap-2.5 md:gap-3">
                       <Link href="/pendaftaran" className="w-full sm:w-auto">
-                        <Button className="w-full sm:w-auto bg-[#1A4D2E] hover:bg-[#133d24] text-white font-semibold h-[46px] md:h-[52px] rounded-xl transition-all text-[15px] md:text-[16px] flex gap-3 items-center justify-center group/btn border-none font-sans shadow-md">
+                        <Button className="w-full sm:w-auto bg-[#1A4D2E] hover:bg-[#133d24] text-white font-semibold h-11.5 md:h-13 rounded-xl transition-all text-[15px] md:text-[16px] flex gap-3 items-center justify-center group/btn border-none font-sans shadow-md">
                           Penerimaan Murid Baru
                           <ArrowRight className="hidden md:block w-5 h-5 group-hover/btn:translate-x-1 transition-transform" />
                         </Button>
@@ -238,7 +238,7 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
                         <Link href="/download-brosur" className="w-full sm:w-auto">
                           <Button
                             variant="outline"
-                            className="w-full sm:w-auto border border-white/40 bg-white/5 hover:bg-white/15 text-white font-semibold h-[46px] md:h-[52px] rounded-xl transition-all text-[15px] md:text-[16px] flex gap-3 items-center justify-center group/brosur font-sans"
+                            className="w-full sm:w-auto border border-white/40 bg-white/5 hover:bg-white/15 text-white font-semibold h-11.5 md:h-13 rounded-xl transition-all text-[15px] md:text-[16px] flex gap-3 items-center justify-center group/brosur font-sans"
                           >
                             Download Brosur
                           </Button>
@@ -250,7 +250,7 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
                   {/* Overlay Foreground Image with Floating Animation */}
                   {slide.fgImageUrl && (
                     <div className="md:w-1/2 h-full hidden md:flex items-end justify-end relative animate-in fade-in zoom-in-90 duration-1000 delay-300">
-                      <div className="relative w-[500px] h-[500px] group-hover:rotate-1 transition-transform duration-1000">
+                      <div className="relative w-125 h-125 group-hover:rotate-1 transition-transform duration-1000">
                         {/* Optional Glow beneath image */}
                         <div className="absolute inset-0 bg-gold/20 rounded-full blur-[100px] animate-pulse" />
                         <div className="w-full h-full relative z-20 animate-float">
@@ -303,7 +303,7 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
             className="w-12 h-12 flex items-center justify-center focus:outline-none group/dot cursor-pointer bg-transparent border-none p-0"
           >
             <span
-              className={`rounded-full transition-all duration-500 bg-white/40 group-hover/dot:bg-white/80 ${currentIndex === i ? "bg-white w-6 md:w-12 h-[4px] md:h-1.5" : "w-[6px] md:w-3 h-[4px] md:h-1.5"
+              className={`rounded-full transition-all duration-500 bg-white/40 group-hover/dot:bg-white/80 ${currentIndex === i ? "bg-white w-6 md:w-12 h-1 md:h-1.5" : "w-1.5 md:w-3 h-1 md:h-1.5"
                 }`}
             />
           </button>

@@ -86,7 +86,7 @@ export function GaleriClient({ items }: GaleriClientProps) {
                         setSelectedPhoto(photo);
                       }
                     }}
-                    className="group relative aspect-[4/3] rounded-md overflow-hidden bg-slate-100 border border-slate-200/70 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-emerald-300"
+                    className="group relative aspect-4/3 rounded-md overflow-hidden bg-slate-100 border border-slate-200/70 cursor-pointer transition-all duration-200 hover:shadow-md hover:border-emerald-300"
                     title={photo.judul}
                   >
                     {photo.fotoUrl ? (
@@ -104,7 +104,7 @@ export function GaleriClient({ items }: GaleriClientProps) {
                     )}
 
                     {/* Subtle Hover Gradient & Title Indicator */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
+                    <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
                       <p className="text-white text-[11px] font-medium line-clamp-2 leading-tight">
                         {photo.judul}
                       </p>

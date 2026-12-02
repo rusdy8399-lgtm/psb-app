@@ -22,7 +22,7 @@ export async function GET() {
   try {
     const data = await db.query.kegiatan.findMany();
     return NextResponse.json(data);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to fetch kegiatan" }, { status: 500 });
   }
 }
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       revalidatePath(`/kegiatan/${newData.slug}`);
     }
     return NextResponse.json(newData);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to create kegiatan" }, { status: 500 });
   }
 }

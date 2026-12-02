@@ -5,14 +5,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Plus, Edit, Trash2, CalendarDays, Upload, ImageIcon, Newspaper } from "lucide-react";
+import { Plus, Edit, Trash2, Upload, ImageIcon, Newspaper } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import Image from "next/image";
@@ -49,7 +47,7 @@ export default function KegiatanCMSPage() {
       const response = await fetch("/api/admin/kegiatan");
       const result = await response.json();
       setData(result);
-    } catch (error) {
+    } catch {
       toast.error("Gagal mengambil data kegiatan");
     } finally {
       setIsLoading(false);
@@ -140,7 +138,7 @@ export default function KegiatanCMSPage() {
       } else {
         toast.error("Terjadi kesalahan");
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal menyimpan data");
     }
   };
@@ -154,7 +152,7 @@ export default function KegiatanCMSPage() {
         toast.success("Kegiatan dihapus");
         fetchData();
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal menghapus kegiatan");
     }
   };
@@ -257,7 +255,7 @@ export default function KegiatanCMSPage() {
           <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Left Column: Paper Sheet Editor (2/3 width) */}
             <div className="lg:col-span-2 space-y-4">
-              <div className="bg-white shadow-[0_4px_24px_rgba(0,0,0,0.03)] border border-slate-200/80 rounded-2xl p-8 md:p-10 min-h-[500px] flex flex-col relative transition-all duration-300 hover:shadow-[0_8px_32px_rgba(0,0,0,0.05)]">
+              <div className="bg-white shadow-[0_4px_24px_rgba(0,0,0,0.03)] border border-slate-200/80 rounded-2xl p-8 md:p-10 min-h-125 flex flex-col relative transition-all duration-300 hover:shadow-[0_8px_32px_rgba(0,0,0,0.05)]">
                 {/* Paper Header / Title Input */}
                 <div className="relative mb-4">
                   <input 
@@ -270,7 +268,7 @@ export default function KegiatanCMSPage() {
                 </div>
                 
                 {/* Divider */}
-                <div className="h-[2px] bg-slate-100 w-full mb-6" />
+                <div className="h-0.5 bg-slate-100 w-full mb-6" />
 
                 {/* Paper Body / Textarea Editor */}
                 <textarea
@@ -278,7 +276,7 @@ export default function KegiatanCMSPage() {
                   value={formData.deskripsi}
                   onChange={(e) => setFormData({...formData, deskripsi: e.target.value})}
                   placeholder="Tuliskan isi redaksi berita atau deskripsi kegiatan secara lengkap dan leluasa di sini..."
-                  className="w-full flex-1 min-h-[350px] text-base text-slate-700 leading-relaxed placeholder:text-slate-300 border-none outline-none focus:outline-none focus:ring-0 p-0 resize-none bg-transparent font-sans"
+                  className="w-full flex-1 min-h-87.5 text-base text-slate-700 leading-relaxed placeholder:text-slate-300 border-none outline-none focus:outline-none focus:ring-0 p-0 resize-none bg-transparent font-sans"
                 />
               </div>
             </div>
@@ -310,6 +308,7 @@ export default function KegiatanCMSPage() {
                       <Label className="font-bold text-slate-700 text-xs ml-1">Foto Kegiatan</Label>
                       <div className="relative group overflow-hidden rounded-xl aspect-video w-full bg-slate-100 border border-slate-200 shadow-inner flex items-center justify-center">
                         {formData.fotoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
                           <img src={formData.fotoUrl} className="w-full h-full object-cover" alt="preview" />
                         ) : (
                           <div className="flex flex-col items-center gap-2 text-slate-400">

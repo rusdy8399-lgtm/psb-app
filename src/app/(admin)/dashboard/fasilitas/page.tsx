@@ -47,7 +47,7 @@ export default function FasilitasCMSPage() {
       const response = await fetch("/api/admin/fasilitas");
       const result = await response.json();
       setData(result);
-    } catch (error) {
+    } catch {
       toast.error("Gagal mengambil data fasilitas");
     } finally {
       setIsLoading(false);
@@ -136,7 +136,7 @@ export default function FasilitasCMSPage() {
       } else {
         toast.error("Terjadi kesalahan");
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal menyimpan data");
     }
   };
@@ -150,7 +150,7 @@ export default function FasilitasCMSPage() {
         toast.success("Fasilitas dihapus");
         fetchData();
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal menghapus fasilitas");
     }
   };
@@ -262,7 +262,7 @@ export default function FasilitasCMSPage() {
                 value={formData.deskripsi} 
                 onChange={(e) => setFormData({...formData, deskripsi: e.target.value})} 
                 placeholder="Tuliskan kegunaan atau kapasitas fasilitas ini..."
-                className="min-h-[120px] rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10"
+                className="min-h-30 rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10"
               />
             </div>
             
@@ -273,6 +273,7 @@ export default function FasilitasCMSPage() {
                <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
                   <div className="relative group overflow-hidden rounded-xl aspect-video w-full md:w-56 bg-slate-200 border border-slate-300 shadow-inner">
                      {formData.fotoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={formData.fotoUrl} className="w-full h-full object-cover" alt="prev" />
                      ) : (
                         <div className="absolute inset-0 flex items-center justify-center text-slate-400"><ImageIcon className="w-8 h-8 opacity-20" /></div>

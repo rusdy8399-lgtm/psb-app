@@ -66,7 +66,7 @@ export function BrosurPreview({ url, schoolName }: BrosurPreviewProps) {
   // Kondisi 1: URL Brosur belum tersedia
   if (!url) {
     return (
-      <div className="relative w-full h-[340px] bg-slate-50 flex flex-col items-center justify-center gap-3 text-slate-300 p-6">
+      <div className="relative w-full h-85 bg-slate-50 flex flex-col items-center justify-center gap-3 text-slate-300 p-6">
         <FileText className="w-14 h-14 text-slate-300" />
         <p className="text-xs font-medium tracking-wide text-slate-400">Brosur belum tersedia</p>
       </div>
@@ -76,13 +76,13 @@ export function BrosurPreview({ url, schoolName }: BrosurPreviewProps) {
   // Kondisi 2: Preview gagal dimuat atau perangkat tidak mendukung preview inline PDF (mobile/browser terbatas)
   if (isFallback) {
     return (
-      <div className="relative w-full h-[340px] bg-slate-50/80 flex flex-col items-center justify-center gap-3.5 text-center p-6 border-b border-slate-100">
+      <div className="relative w-full h-85 bg-slate-50/80 flex flex-col items-center justify-center gap-3.5 text-center p-6 border-b border-slate-100">
         <div className="w-14 h-14 rounded-2xl bg-green-50 border border-green-200/60 flex items-center justify-center text-[#1A4D2E] shadow-sm">
           <FileText className="w-7 h-7" />
         </div>
         <div className="space-y-1">
           <p className="text-sm font-semibold text-slate-800">Preview Brosur</p>
-          <p className="text-xs text-slate-500 max-w-[220px] leading-relaxed">
+          <p className="text-xs text-slate-500 max-w-55 leading-relaxed">
             Preview tidak dapat ditampilkan langsung di perangkat ini. Silakan buka brosur lengkap melalui tombol di bawah.
           </p>
         </div>
@@ -101,7 +101,7 @@ export function BrosurPreview({ url, schoolName }: BrosurPreviewProps) {
 
   // Kondisi 3: Tampilan Preview PDF via iframe responsif
   return (
-    <div className="relative w-full h-[340px] bg-slate-100 overflow-hidden group">
+    <div className="relative w-full h-85 bg-slate-100 overflow-hidden group">
       {/* Loading state indicator */}
       {isLoading && (
         <div className="absolute inset-0 bg-slate-50 flex flex-col items-center justify-center gap-2 text-slate-400 z-10">

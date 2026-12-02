@@ -39,8 +39,10 @@ export default function Image() {
             marginBottom: 32,
           }}
         >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="https://www.pesantrenbali.my.id/logo-bina-insani.png"
+            alt="Logo Pondok Pesantren Bali Bina Insani"
             width={176}
             height={176}
             style={{ borderRadius: "50%", objectFit: "cover" }}

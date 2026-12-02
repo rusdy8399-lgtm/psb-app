@@ -2,7 +2,7 @@ import React from "react";
 
 export default function GlobalLoading() {
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-white/60 backdrop-blur-sm pointer-events-none transition-opacity duration-300">
+    <div className="fixed inset-0 z-9999 flex items-center justify-center bg-white/60 backdrop-blur-sm pointer-events-none transition-opacity duration-300">
       <div className="flex flex-col items-center gap-4">
         <div className="relative w-16 h-16">
           <div className="absolute inset-0 border-4 border-slate-100 rounded-full" />

@@ -46,7 +46,7 @@ export default async function BrosurPage() {
   const brosurUrl = resolveMediaUrl(settings?.brosurUrl);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-green-50/30">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-green-50/30">
       {/* Hero section */}
       <section className="relative py-16 md:py-24 overflow-hidden">
         {/* Background decoration */}
@@ -122,7 +122,7 @@ export default async function BrosurPage() {
 
             {/* Right: Clean Brosur Card */}
             <div className="flex justify-center animate-in fade-in slide-in-from-right-8 duration-700 delay-200">
-              <div className="relative w-full max-w-[300px]">
+              <div className="relative w-full max-w-75">
                 {/* Subtle stacked shadow */}
                 <div className="absolute -right-3 -bottom-3 w-full h-full bg-green-100/70 rounded-2xl" />
                 <div className="absolute -right-1.5 -bottom-1.5 w-full h-full bg-green-200/50 rounded-2xl" />

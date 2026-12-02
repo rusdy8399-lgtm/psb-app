@@ -133,7 +133,6 @@ export default async function KegiatanDetailPage({ params }: Props) {
   const recommendation = relatedArticles[0] || latestArticles[0];
 
   const formattedDate = formatIndonesianDate(item.tanggal);
-  const articleCategory = getCategory(item.judul);
 
   // Pecah paragraf isi berita
   const paragraphs = item.deskripsi
@@ -143,7 +142,7 @@ export default async function KegiatanDetailPage({ params }: Props) {
 
   return (
     <div className="bg-white min-h-screen py-6 md:py-10 font-sans text-slate-800">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-300 mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* ── 1. Breadcrumbs Navigasi ── */}
         <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center text-xs sm:text-sm text-slate-500 gap-2">
@@ -155,7 +154,7 @@ export default async function KegiatanDetailPage({ params }: Props) {
             Kabar & Kegiatan
           </Link>
           <span className="text-slate-300">/</span>
-          <span className="text-slate-400 truncate max-w-[220px] sm:max-w-md">
+          <span className="text-slate-400 truncate max-w-55 sm:max-w-md">
             {item.judul}
           </span>
         </nav>
@@ -168,7 +167,7 @@ export default async function KegiatanDetailPage({ params }: Props) {
             
             {/* Header: Judul Berita Besar & Tegas */}
             <header className="mb-4">
-              <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-heading font-extrabold text-slate-900 leading-[1.25] tracking-tight mb-3">
+              <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-heading font-extrabold text-slate-900 leading-tight tracking-tight mb-3">
                 {item.judul}
               </h1>
 
@@ -186,7 +185,7 @@ export default async function KegiatanDetailPage({ params }: Props) {
             {/* Foto Utama Penuh Kolom */}
             {item.fotoUrl && (
               <div className="mb-5">
-                <div className="relative w-full aspect-[16/9] md:aspect-[16/10] overflow-hidden bg-slate-100 rounded-lg border border-slate-200/80 shadow-sm">
+                <div className="relative w-full aspect-video md:aspect-16/10 overflow-hidden bg-slate-100 rounded-lg border border-slate-200/80 shadow-sm">
                   <Image
                     src={item.fotoUrl}
                     alt={item.judul}
@@ -352,7 +351,7 @@ export default async function KegiatanDetailPage({ params }: Props) {
                   className="group bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md hover:border-emerald-200 transition-all flex flex-col h-full"
                 >
                   {/* Thumbnail Card */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+                  <div className="relative aspect-16/10 w-full overflow-hidden bg-slate-100">
                     {rel.fotoUrl ? (
                       <Image
                         src={rel.fotoUrl}

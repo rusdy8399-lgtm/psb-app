@@ -17,7 +17,7 @@ export async function GET() {
       orderBy: [desc(galeri.id)],
     });
     return NextResponse.json(data);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to fetch galeri" }, { status: 500 });
   }
 }
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     revalidatePath("/", "layout");
     revalidatePath("/galeri");
     return NextResponse.json(newData);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to create galeri" }, { status: 500 });
   }
 }

@@ -49,7 +49,7 @@ export default function GaleriCMSPage() {
       const response = await fetch("/api/admin/galeri");
       const result = await response.json();
       setData(result);
-    } catch (error) {
+    } catch {
       toast.error("Gagal mengambil data galeri");
     } finally {
       setIsLoading(false);
@@ -140,7 +140,7 @@ export default function GaleriCMSPage() {
       } else {
         toast.error("Terjadi kesalahan");
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal menyimpan data");
     }
   };
@@ -154,7 +154,7 @@ export default function GaleriCMSPage() {
         toast.success("Foto galeri dihapus");
         fetchData();
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal menghapus foto");
     }
   };
@@ -284,7 +284,7 @@ export default function GaleriCMSPage() {
                 value={formData.deskripsi}
                 onChange={(e) => setFormData({ ...formData, deskripsi: e.target.value })}
                 placeholder="Berikan deskripsi singkat untuk foto ini..."
-                className="min-h-[150px] rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10"
+                className="min-h-37.5 rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10"
               />
             </div>
 
@@ -295,6 +295,7 @@ export default function GaleriCMSPage() {
               <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
                 <div className="relative group overflow-hidden rounded-xl aspect-video w-full md:w-56 bg-slate-200 border border-slate-300 shadow-inner">
                   {formData.fotoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={formData.fotoUrl} className="w-full h-full object-cover" alt="prev" />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-slate-400"><ImageIcon className="w-8 h-8 opacity-20" /></div>

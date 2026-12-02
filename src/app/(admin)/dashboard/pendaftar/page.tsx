@@ -5,7 +5,7 @@ import { Search, Filter, Eye } from "lucide-react";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { pendaftar } from "@/lib/db/schema";
-import { desc, like, or, sql, eq } from "drizzle-orm";
+import { desc, like, or, sql } from "drizzle-orm";
 import { Pagination } from "@/components/admin/Pagination";
 
 export const dynamic = "force-dynamic";

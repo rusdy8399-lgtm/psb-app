@@ -23,7 +23,7 @@ export default function AdminLoginPage() {
     setError("");
 
     try {
-      const { data, error: authError } = await authClient.signIn.email({
+      const { error: authError } = await authClient.signIn.email({
         email,
         password,
         callbackURL: "/dashboard"
@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
         toast.success("Login Berhasil! Mengalihkan...");
         router.push("/dashboard");
       }
-    } catch (err) {
+    } catch {
       setError("Terjadi kesalahan koneksi ke server");
       toast.error("Kesalahan koneksi");
     } finally {
@@ -55,7 +55,7 @@ export default function AdminLoginPage() {
         Kembali ke Website
       </Link>
 
-      <div className="max-w-[440px] w-full bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 overflow-hidden">
+      <div className="max-w-110 w-full bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 overflow-hidden">
         <div className="bg-[#1A4D2E] p-10 text-center text-white relative">
           <h1 className="text-2xl font-bold font-heading tracking-tight">Login Administrator</h1>
           <p className="text-white/60 mt-2 font-medium text-xs tracking-widest uppercase">Panel Kontrol Sistem</p>

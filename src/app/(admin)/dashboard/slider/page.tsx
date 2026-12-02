@@ -55,7 +55,7 @@ export default function SliderCMSPage() {
       const response = await fetch("/api/admin/slider");
       const data = await response.json();
       setSliders(data);
-    } catch (error) {
+    } catch {
       toast.error("Gagal mengambil data slider");
     } finally {
       setIsLoading(false);
@@ -153,7 +153,7 @@ export default function SliderCMSPage() {
       } else {
         toast.error("Terjadi kesalahan");
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal menyimpan data");
     }
   };
@@ -167,7 +167,7 @@ export default function SliderCMSPage() {
         toast.success("Slider dihapus");
         fetchSliders();
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal menghapus slider");
     }
   };
@@ -352,6 +352,7 @@ export default function SliderCMSPage() {
                           playsInline
                         />
                       ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={resolveMediaUrl(formData.bgImageUrl)} className="w-full h-full object-cover" alt="prev" />
                       )
                     ) : (
@@ -395,6 +396,7 @@ export default function SliderCMSPage() {
                 <div className="flex flex-col gap-3">
                   <div className="relative group overflow-hidden rounded-xl aspect-video bg-slate-200 border border-slate-300 shadow-inner">
                     {formData.fgImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={formData.fgImageUrl} className="w-full h-full object-contain p-2" alt="prev" />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center text-slate-400"><ImageIcon className="w-8 h-8 opacity-20" /></div>

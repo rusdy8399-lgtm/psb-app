@@ -27,7 +27,7 @@ export async function POST(
       .where(eq(pendaftar.id, id));
       
     return NextResponse.json({ success: true, message: "Pendaftar berhasil dikonfirmasi" });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Gagal memproses verifikasi" }, { status: 500 });
   }
 }

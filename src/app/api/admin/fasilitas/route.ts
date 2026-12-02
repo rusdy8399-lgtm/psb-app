@@ -14,7 +14,7 @@ export async function GET() {
   try {
     const data = await db.query.fasilitas.findMany();
     return NextResponse.json(data);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to fetch fasilitas" }, { status: 500 });
   }
 }
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     await db.insert(fasilitas).values(newData);
     revalidatePath("/", "layout");
     return NextResponse.json(newData);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to create fasilitas" }, { status: 500 });
   }
 }

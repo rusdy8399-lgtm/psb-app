@@ -6,7 +6,6 @@ import Image from "next/image";
 import { 
   LayoutDashboard, 
   Users, 
-  CalendarDays, 
   Building2, 
   Settings, 
   Image as ImageIcon,

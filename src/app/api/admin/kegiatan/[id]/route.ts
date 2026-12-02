@@ -62,7 +62,7 @@ export async function PUT(
     }
     
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to update kegiatan" }, { status: 500 });
   }
 }
@@ -87,7 +87,7 @@ export async function DELETE(
     revalidatePath("/kegiatan");
     
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to delete kegiatan" }, { status: 500 });
   }
 }

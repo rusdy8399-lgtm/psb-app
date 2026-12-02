@@ -129,23 +129,7 @@ export const LEMBAGA_LIST: LembagaInfo[] = [
         description: "Pengenalan percakapan sehari-hari dan kosakata dasar Bahasa Arab dan Bahasa Inggris.",
       },
     ],
-    prestasi: [
-      {
-        title: "Kompetisi Sains Madrasah (KSM) Tingkat Kabupaten",
-        kategori: "Akademik",
-        keterangan: "Partisipasi aktif dan prestasi pada bidang Matematika dan IPA terintegrasi.",
-      },
-      {
-        title: "Musabaqah Hifdzil Qur'an (MHQ) Pelajar",
-        kategori: "Tahfidz",
-        keterangan: "Santri MI meraih juara pada cabang hafalan Juz 30 tingkat kabupaten/provinsi.",
-      },
-      {
-        title: "Lomba Pidato & Pildacil Islami",
-        kategori: "Bahasa & Dakwah",
-        keterangan: "Melatih keberanian dan retorika santri dalam ajang perlombaan antar madrasah.",
-      },
-    ],
+    prestasi: [],
     biaya: {
       headerLabel: "NOMINAL",
       catatan: "Dibayarkan setiap bulan",

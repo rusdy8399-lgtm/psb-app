@@ -79,7 +79,7 @@ export function PaudLandingView({
     <div className="min-h-screen bg-white overflow-hidden">
       {/* 1. Top Hero Banner (Custom Photo or Playful Mountain Illustration) */}
       {settings?.paudBannerUrl ? (
-        <section className="relative h-64 sm:h-80 md:h-[400px] w-full overflow-hidden bg-sky-100">
+        <section className="relative h-64 sm:h-80 md:h-100 w-full overflow-hidden bg-sky-100">
           <Image
             src={settings.paudBannerUrl}
             alt="Banner PAUD Bali Bina Insani"
@@ -88,7 +88,7 @@ export function PaudLandingView({
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/15" />
+          <div className="absolute inset-0 bg-linear-to-b from-black/35 via-transparent to-black/15" />
           <div className="max-w-6xl mx-auto px-4 pt-6 relative z-20 flex items-center justify-between">
             <Link
               href="/"
@@ -105,7 +105,7 @@ export function PaudLandingView({
           </div>
         </section>
       ) : (
-        <section className="relative bg-gradient-to-b from-[#7DD3FC] via-[#BAE6FD] to-[#E0F2FE] pt-6 pb-0 overflow-hidden">
+        <section className="relative bg-linear-to-b from-[#7DD3FC] via-[#BAE6FD] to-[#E0F2FE] pt-6 pb-0 overflow-hidden">
           <div className="max-w-6xl mx-auto px-4 relative z-20 flex items-center justify-between">
             <Link
               href="/"
@@ -240,7 +240,7 @@ export function PaudLandingView({
           <div className="grid md:grid-cols-2 gap-8 items-center">
             {/* Left Card Illustration / Photo */}
             <div className="bg-white p-3 rounded-2xl shadow-md border-4 border-white rotate-[-1deg] hover:rotate-0 transition-transform">
-              <div className="aspect-[16/10] rounded-xl bg-gradient-to-br from-sky-100 via-amber-50 to-emerald-100 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+              <div className="aspect-16/10 rounded-xl bg-linear-to-br from-sky-100 via-amber-50 to-emerald-100 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
                 {previewGaleri[0]?.fotoUrl ? (
                   <Image
                     src={previewGaleri[0].fotoUrl}
@@ -423,7 +423,7 @@ export function PaudLandingView({
                     <feat.icon className="w-8 h-8" />
                   </div>
                 </div>
-                <div className="bg-[#DCE775] text-lime-950 font-bold text-xs md:text-sm px-5 py-2.5 rounded-lg shadow-sm max-w-[260px]">
+                <div className="bg-[#DCE775] text-lime-950 font-bold text-xs md:text-sm px-5 py-2.5 rounded-lg shadow-sm max-w-65">
                   {feat.label}
                 </div>
               </div>
@@ -461,7 +461,7 @@ export function PaudLandingView({
                     aria-hidden="true"
                   />
 
-                  <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-white border border-slate-100">
+                  <div className="relative aspect-4/3 w-full rounded-xl overflow-hidden bg-white border border-slate-100">
                     {photo?.fotoUrl ? (
                       <Image
                         src={photo.fotoUrl}
@@ -502,7 +502,7 @@ export function PaudLandingView({
 
           {/* Biaya Card */}
           <div className="bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3.5 flex items-center gap-2.5 text-white">
+            <div className="bg-linear-to-r from-amber-500 to-orange-500 px-5 py-3.5 flex items-center gap-2.5 text-white">
               <Coins className="w-5 h-5" />
               <div>
                 <h3 className="text-sm md:text-base font-extrabold uppercase tracking-wide">

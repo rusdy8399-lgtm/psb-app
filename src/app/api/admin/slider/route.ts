@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { heroSection } from "@/lib/db/schema";
-import { eq, asc } from "drizzle-orm";
+import { asc } from "drizzle-orm";
 import { v4 as uuidv4 } from "uuid";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
@@ -17,7 +17,7 @@ export async function GET() {
       orderBy: [asc(heroSection.order)],
     });
     return NextResponse.json(sliders);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to fetch sliders" }, { status: 500 });
   }
 }
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       console.warn("Revalidation warning:", e);
     }
     return NextResponse.json(newSlider);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to create slider" }, { status: 500 });
   }
 }

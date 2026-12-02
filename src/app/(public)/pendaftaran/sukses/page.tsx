@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle, Copy, Download, Home, FileText, Loader2 } from "lucide-react";
+import { CheckCircle, Copy, Home, FileText, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
@@ -58,7 +58,7 @@ function SuksesPageContent() {
     try {
       const { generateCertificate } = await import("@/lib/pdf/CertificateGenerator");
       await generateCertificate(data);
-    } catch(err) {
+    } catch {
       toast.error("Gagal membuat PDF");
     }
   };
@@ -72,7 +72,7 @@ function SuksesPageContent() {
     <div className="bg-background min-h-[80vh] py-16 flex items-center justify-center">
       <div className="container mx-auto px-4 max-w-2xl text-center">
         <div className="bg-white p-8 md:p-12 rounded-3xl border border-border shadow-2xl relative overflow-hidden transition-all hover:shadow-primary/5">
-          <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary via-primary-light to-gold"></div>
+          <div className="absolute top-0 left-0 w-full h-2 bg-linear-to-r from-primary via-primary-light to-gold"></div>
           
           <div className="w-24 h-24 bg-green-50 text-green-700 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner animate-in zoom-in duration-500">
             <CheckCircle className="w-12 h-12" />

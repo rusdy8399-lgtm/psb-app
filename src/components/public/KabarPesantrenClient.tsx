@@ -96,7 +96,7 @@ export function KabarPesantrenClient({ initialData }: KabarPesantrenClientProps)
               {/* Foto Thumbnail (Aspect 16:10) */}
               <Link
                 href={`/kegiatan/${item.slug || item.id}`}
-                className="relative aspect-[16/10] w-full rounded-lg overflow-hidden bg-slate-100 border border-slate-200/80 block shrink-0"
+                className="relative aspect-16/10 w-full rounded-lg overflow-hidden bg-slate-100 border border-slate-200/80 block shrink-0"
               >
                 {item.fotoUrl ? (
                   <Image

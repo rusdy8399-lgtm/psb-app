@@ -99,7 +99,7 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
         title="Bagikan ke Facebook"
         className="w-9 h-9 sm:w-10 sm:h-10 rounded-md flex items-center justify-center bg-[#1877F2] hover:bg-[#1567d3] text-white shadow-sm transition-all duration-200 active:scale-95"
       >
-        <FBIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] fill-current" />
+        <FBIcon className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current" />
       </button>
 
       {/* Tombol Twitter / X */}
@@ -110,7 +110,7 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
         title="Bagikan ke X (Twitter)"
         className="w-9 h-9 sm:w-10 sm:h-10 rounded-md flex items-center justify-center bg-[#1DA1F2] hover:bg-[#0c8ad6] text-white shadow-sm transition-all duration-200 active:scale-95"
       >
-        <TwitterIcon className="w-4 h-4 sm:w-[17px] sm:h-[17px] fill-current" />
+        <TwitterIcon className="w-4 h-4 sm:w-4.25 sm:h-4.25 fill-current" />
       </button>
 
       {/* Tombol WhatsApp */}
@@ -121,7 +121,7 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
         title="Bagikan ke WhatsApp"
         className="w-9 h-9 sm:w-10 sm:h-10 rounded-md flex items-center justify-center bg-[#25D366] hover:bg-[#20ba59] text-white shadow-sm transition-all duration-200 active:scale-95"
       >
-        <WhatsAppIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] fill-current" />
+        <WhatsAppIcon className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current" />
       </button>
 
       {/* Tombol Salin Link */}

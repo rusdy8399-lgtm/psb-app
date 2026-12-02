@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   CreditCard, UploadCloud, CheckCircle2, AlertCircle,
   User, Users, FolderOpen, ShieldCheck, ChevronRight, ChevronLeft,
-  FileText, Camera, Wallet, XCircle
+  Camera, Wallet
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -232,7 +232,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
   };
 
   return (
-    <div className="container mx-auto px-4 max-w-[850px] font-heading py-8">
+    <div className="container mx-auto px-4 max-w-212.5 font-heading py-8">
       {/* Header Info */}
       <div className="text-center mb-5 md:mb-8 mt-4 md:mt-0">
         <span className="badge-gold-elegan text-[10px] py-1 px-3">{settings?.heroBadge || "PENERIMAAN SANTRI BARU"}</span>
@@ -289,7 +289,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                 type="button"
                 onClick={nextStep}
                 disabled={!formData.jenjang}
-                className={`bg-[#166534] hover:bg-[#133d24] w-full md:w-auto h-[52px] px-10 text-white rounded-xl font-semibold text-[16px] group shadow-sm transition-all duration-200 ${!formData.jenjang ? "opacity-50" : ""}`}
+                className={`bg-[#166534] hover:bg-[#133d24] w-full md:w-auto h-13 px-10 text-white rounded-xl font-semibold text-[16px] group shadow-sm transition-all duration-200 ${!formData.jenjang ? "opacity-50" : ""}`}
               >
                 Mulai Pendaftaran <ChevronRight className="w-5 h-5 ml-1.5 group-hover:translate-x-1 transition-transform" />
               </Button>
@@ -371,7 +371,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                   required
                   value={formData.alamat}
                   onChange={e => handleInputChange("alamat", e.target.value)}
-                  className="flex min-h-[70px] w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-normal"
+                  className="flex min-h-17.5 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-normal"
                   placeholder="Gunakan Alamat di Kartu Keluarga (Jalan, RT/RW, Desa, Kec, Kab)"
                 ></textarea>
               </div>
@@ -399,7 +399,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
             <div className="space-y-6">
               {/* Data Ayah */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
-                <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-[0.1em] flex items-center gap-1.5 mb-0.5">
+                <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
                   Data Ayah Kandung
                 </h4>
                 <div className="space-y-1.5">
@@ -428,7 +428,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
 
               {/* Data Ibu */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
-                <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-[0.1em] flex items-center gap-1.5 mb-0.5">
+                <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
                   Data Ibu Kandung
                 </h4>
                 <div className="space-y-1.5">
@@ -599,7 +599,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                   {files.fileBukti ? (
                     <>
                       <CheckCircle2 className="w-7 h-7 text-primary mb-1.5" />
-                      <p className="font-semibold text-primary text-[11px] truncate max-w-[180px]">{files.fileBukti.name}</p>
+                      <p className="font-semibold text-primary text-[11px] truncate max-w-45">{files.fileBukti.name}</p>
                       <button type="button" className="text-[9px] text-slate-400 underline mt-0.5">Ganti File</button>
                     </>
                   ) : (

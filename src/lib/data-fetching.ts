@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { db } from "./db";
-import { heroSection, fasilitas, kegiatan, galeri } from "./db/schema";
+import { heroSection, kegiatan, galeri } from "./db/schema";
 import { eq, asc, desc, or } from "drizzle-orm";
 
 /**

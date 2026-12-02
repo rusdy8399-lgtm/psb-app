@@ -35,7 +35,7 @@ export async function PUT(
       console.warn("Revalidation warning:", e);
     }
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to update slider" }, { status: 500 });
   }
 }
@@ -62,7 +62,7 @@ export async function DELETE(
       console.warn("Revalidation warning:", e);
     }
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to delete slider" }, { status: 500 });
   }
 }

@@ -130,7 +130,7 @@ export default async function LembagaDetailPage({
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">
       {/* Header Banner */}
-      <section className="bg-gradient-to-br from-[#1A4D2E] via-[#164227] to-[#0f331d] text-white py-12 md:py-16 relative overflow-hidden">
+      <section className="bg-linear-to-br from-[#1A4D2E] via-[#164227] to-[#0f331d] text-white py-12 md:py-16 relative overflow-hidden">
         <div className="max-w-6xl mx-auto px-4 relative z-10">
           <Link
             href="/"
@@ -219,40 +219,42 @@ export default async function LembagaDetailPage({
         </section>
 
         {/* Prestasi */}
-        <section>
-          <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-              <Trophy className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-xl md:text-2xl font-bold text-gray-800">Prestasi &amp; Capaian</h2>
-              <p className="text-xs md:text-sm text-gray-500">Rekam jejak prestasi santri jenjang {lembaga.code}</p>
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-5">
-            {lembaga.prestasi.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-full">
-                    <Award className="w-3.5 h-3.5" /> {item.kategori}
-                  </span>
-                  <h3 className="font-semibold text-gray-800 text-base mt-3 leading-snug">{item.title}</h3>
-                  <p className="text-sm text-gray-500 mt-2 leading-relaxed">{item.keterangan}</p>
-                </div>
+        {lembaga.prestasi.length > 0 && (
+          <section>
+            <div className="flex items-center gap-2.5 mb-6">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <Trophy className="w-5 h-5" />
               </div>
-            ))}
-          </div>
-        </section>
+              <div>
+                <h2 className="text-xl md:text-2xl font-bold text-gray-800">Prestasi &amp; Capaian</h2>
+                <p className="text-xs md:text-sm text-gray-500">Rekam jejak prestasi santri jenjang {lembaga.code}</p>
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-5">
+              {lembaga.prestasi.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex flex-col justify-between"
+                >
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-full">
+                      <Award className="w-3.5 h-3.5" /> {item.kategori}
+                    </span>
+                    <h3 className="font-semibold text-gray-800 text-base mt-3 leading-snug">{item.title}</h3>
+                    <p className="text-sm text-gray-500 mt-2 leading-relaxed">{item.keterangan}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Informasi Biaya Pendaftaran Santri Baru */}
         <section className="grid lg:grid-cols-5 gap-6 items-start">
           <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             {/* Header orange-to-green accent matching brochure */}
-            <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 flex items-center gap-3 text-white">
+            <div className="bg-linear-to-r from-amber-500 to-orange-500 px-6 py-4 flex items-center gap-3 text-white">
               {logoUrl ? (
                 <div className="w-10 h-10 rounded-full bg-white p-1 flex items-center justify-center shrink-0 relative overflow-hidden shadow-xs">
                   <Image
@@ -305,7 +307,7 @@ export default async function LembagaDetailPage({
                             {inc}
                           </div>
                           <div className="col-span-6 px-5 py-1.5 border-l border-white/25 flex items-center text-amber-300 font-bold">
-                            <Check className="w-4 h-4 stroke-[3]" />
+                            <Check className="w-4 h-4 stroke-3" />
                           </div>
                         </div>
                       ))}

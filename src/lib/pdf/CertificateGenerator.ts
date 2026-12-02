@@ -212,7 +212,7 @@ export const generateCertificate = async (data: CertificateData) => {
     } else {
       doc.save(fileName);
     }
-  } catch (err) {
+  } catch {
     doc.save(fileName);
   }
 };

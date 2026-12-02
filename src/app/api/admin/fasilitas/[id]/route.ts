@@ -30,7 +30,7 @@ export async function PUT(
       
     revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to update fasilitas" }, { status: 500 });
   }
 }
@@ -52,7 +52,7 @@ export async function DELETE(
     await db.delete(fasilitas).where(eq(fasilitas.id, id));
     revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to delete fasilitas" }, { status: 500 });
   }
 }

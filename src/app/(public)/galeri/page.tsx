@@ -24,7 +24,7 @@ export default async function GaleriPage() {
 
   return (
     <div className="bg-[#FAFBFB] min-h-screen py-8 md:py-14 font-sans text-slate-800">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-320 mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Breadcrumb Navigasi */}
         <nav aria-label="Breadcrumb" className="mb-6 flex items-center text-xs sm:text-sm text-slate-500 gap-2">

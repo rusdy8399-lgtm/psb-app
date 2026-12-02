@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Phone, Mail, FileText, Download } from "lucide-react";
+import { MapPin, Phone, Mail, Download } from "lucide-react";
 import { BatikOverlay, BatikBorderStrip } from "./BatikPattern";
 
 // Custom SVG brand icons (lucide-react brand icons unavailable in this version)
@@ -44,7 +44,7 @@ export function Footer({ settings }: FooterProps) {
   return (
     <footer className="bg-[#1A4D2E] text-white mt-auto relative overflow-hidden">
       {/* Top Gold Accent Line */}
-      <div className="h-[2px] bg-gradient-to-r from-amber-500/40 via-amber-300 to-amber-500/40 w-full" />
+      <div className="h-0.5 bg-linear-to-r from-amber-500/40 via-amber-300 to-amber-500/40 w-full" />
 
       {/* Decorative Batik Tumpal Border Ribbon */}
       <BatikBorderStrip className="h-3 sm:h-3.5 text-amber-400/40" patternId="batik-footer-tumpal-border" />

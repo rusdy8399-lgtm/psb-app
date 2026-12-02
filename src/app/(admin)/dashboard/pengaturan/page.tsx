@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Save, Globe, Settings as SettingsIcon, Info, Upload, ImageIcon, BookOpen, PenTool, Download, FileText, ExternalLink, CheckCircle2 } from "lucide-react";
+import { Save, Globe, Settings as SettingsIcon, Info, Upload, ImageIcon, BookOpen, PenTool, Download, FileText, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import Image from "next/image";
 import { AdminDashboardSkeleton } from "@/components/admin/AdminSkeletons";
@@ -90,7 +90,7 @@ export default function PengaturanPage() {
           maPoin: data.maPoin || "",
         });
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal mengambil pengaturan");
     } finally {
       setIsLoading(false);
@@ -139,7 +139,7 @@ export default function PengaturanPage() {
       } else {
         toast.error("Gagal menyimpan pengaturan", { id: toastId });
       }
-    } catch (error) {
+    } catch {
       toast.error("Terjadi kesalahan koneksi", { id: toastId });
     } finally {
       setIsSaving(false);
@@ -237,7 +237,7 @@ export default function PengaturanPage() {
                 value={formData.alamat} 
                 onChange={(e) => setFormData({ ...formData, alamat: e.target.value })} 
                 placeholder="Alamat lengkap sekolah..." 
-                className="min-h-[120px] rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600" 
+                className="min-h-30 rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600" 
               />
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function PengaturanPage() {
                   value={formData.visi} 
                   onChange={(e) => setFormData({ ...formData, visi: e.target.value })} 
                   placeholder="Visi pesantren..." 
-                  className="min-h-[100px] rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600 italic" 
+                  className="min-h-25 rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600 italic" 
                 />
               </div>
               <div className="space-y-2.5">
@@ -268,7 +268,7 @@ export default function PengaturanPage() {
                   value={formData.misi} 
                   onChange={(e) => setFormData({ ...formData, misi: e.target.value })} 
                   placeholder="Masukkan misi satu per satu..." 
-                  className="min-h-[180px] rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600" 
+                  className="min-h-45 rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600" 
                 />
               </div>
             </div>
@@ -389,7 +389,7 @@ export default function PengaturanPage() {
                     value={formData.infoRekening} 
                     onChange={(e) => setFormData({ ...formData, infoRekening: e.target.value })} 
                     placeholder="Contoh: Transfer ke BRI 123-456 a/n Yayasan..." 
-                    className="bg-white/10 border-white/20 text-white min-h-[120px] rounded-xl focus:bg-white/20 focus:ring-0 transition-all font-medium" 
+                    className="bg-white/10 border-white/20 text-white min-h-30 rounded-xl focus:bg-white/20 focus:ring-0 transition-all font-medium" 
                   />
                 </div>
               </div>
@@ -409,7 +409,7 @@ export default function PengaturanPage() {
                   <Textarea 
                     value={formData.heroTitle} 
                     onChange={(e) => setFormData({ ...formData, heroTitle: e.target.value })} 
-                    className="bg-white/10 border-white/20 text-white min-h-[90px] rounded-xl focus:bg-white/20 focus:ring-0 font-bold text-base" 
+                    className="bg-white/10 border-white/20 text-white min-h-22.5 rounded-xl focus:bg-white/20 focus:ring-0 font-bold text-base" 
                   />
                 </div>
 
@@ -419,7 +419,7 @@ export default function PengaturanPage() {
                     value={formData.heroSubtitle} 
                     onChange={(e) => setFormData({ ...formData, heroSubtitle: e.target.value })} 
                     placeholder="Deskripsi singkat hero banner..." 
-                    className="bg-white/10 border-white/20 text-white min-h-[80px] rounded-xl focus:bg-white/20 focus:ring-0 text-sm" 
+                    className="bg-white/10 border-white/20 text-white min-h-20 rounded-xl focus:bg-white/20 focus:ring-0 text-sm" 
                   />
                 </div>
 
@@ -521,6 +521,7 @@ export default function PengaturanPage() {
                   <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
                     <div className="w-16 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden group relative shadow-sm">
                       {formData[item.logoField] ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={formData[item.logoField]} alt={`Logo ${item.code}`} className="w-full h-full object-contain p-1" />
                       ) : (
                         <span className="text-xs font-bold text-[#1A4D2E]">{item.code}</span>
@@ -547,6 +548,7 @@ export default function PengaturanPage() {
                     <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
                       <div className="w-24 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden group relative shadow-sm shrink-0">
                         {formData.paudBannerUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
                           <img src={formData.paudBannerUrl} alt="Banner PAUD" className="w-full h-full object-cover" />
                         ) : (
                           <ImageIcon className="w-5 h-5 text-slate-300" />
@@ -575,7 +577,7 @@ export default function PengaturanPage() {
                     value={formData[item.descField]}
                     onChange={(e) => setFormData({ ...formData, [item.descField]: e.target.value })}
                     placeholder={`Deskripsi singkat jenjang ${item.code}...`}
-                    className="min-h-[100px] rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600"
+                    className="min-h-25 rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600"
                   />
                 </div>
                 {/* Poin */}
@@ -588,7 +590,7 @@ export default function PengaturanPage() {
                       value={formData[item.poinField]}
                       onChange={(e) => setFormData({ ...formData, [item.poinField]: e.target.value })}
                       placeholder={item.poinPlaceholder}
-                      className="min-h-[110px] rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600"
+                      className="min-h-27.5 rounded-xl border-slate-200 bg-slate-50/30 focus:bg-white shadow-none focus:ring-2 focus:ring-primary/10 transition-all font-medium text-slate-600"
                     />
                   </div>
                 )}

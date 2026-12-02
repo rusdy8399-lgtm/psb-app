@@ -68,10 +68,10 @@ export function Navbar({ settings }: NavbarProps) {
   // Minimal clean header on student registration form
   if (isFormPage) {
     return (
-      <header className="w-full sticky top-0 z-50 bg-white h-[60px] flex items-center shadow-sm border-b border-slate-100">
-        <div className="max-w-[1440px] w-full mx-auto px-4 md:px-8 flex items-center justify-between">
+      <header className="w-full sticky top-0 z-50 bg-white h-15 flex items-center shadow-sm border-b border-slate-100">
+        <div className="max-w-360 w-full mx-auto px-4 md:px-8 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative h-[38px] w-[150px]">
+            <div className="relative h-9.5 w-37.5">
               <Image
                 src={settings?.logoUrl || "/logo-navbar.jpg"}
                 alt={schoolName}
@@ -97,12 +97,12 @@ export function Navbar({ settings }: NavbarProps) {
   return (
     <header className="w-full sticky top-0 z-50 shadow-md transition-all duration-300">
       {/* Top Accent Strip (Gold) */}
-      <div className="h-[3px] bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 w-full" />
+      <div className="h-0.75 bg-linear-to-r from-amber-400 via-amber-300 to-amber-500 w-full" />
 
       {/* Main Bar: Institutional Green */}
       <div
         className={`w-full bg-[#1A4D2E] transition-all duration-300 relative ${
-          isScrolled ? "h-[68px] md:h-[72px]" : "h-[74px] md:h-[80px]"
+          isScrolled ? "h-17 md:h-18" : "h-18.5 md:h-20"
         }`}
       >
 
@@ -114,8 +114,8 @@ export function Navbar({ settings }: NavbarProps) {
               href="/"
               className={`relative block transition-all group ${
                 isScrolled
-                  ? "h-[38px] sm:h-[44px] md:h-[50px] w-[130px] sm:w-[170px] md:w-[220px]"
-                  : "h-[42px] sm:h-[48px] md:h-[56px] w-[140px] sm:w-[190px] md:w-[240px]"
+                  ? "h-9.5 sm:h-11 md:h-12.5 w-32.5 sm:w-42.5 md:w-55"
+                  : "h-10.5 sm:h-12 md:h-14 w-35 sm:w-47.5 md:w-60"
               }`}
             >
               <Image
@@ -131,7 +131,7 @@ export function Navbar({ settings }: NavbarProps) {
           </div>
 
           {/* SVG Wave Extension: Curves smoothly from white into green */}
-          <div className="relative h-full w-[36px] sm:w-[46px] md:w-[64px] pointer-events-none -ml-[1px]">
+          <div className="relative h-full w-9 sm:w-11.5 md:w-16 pointer-events-none -ml-[1px]">
             <svg
               viewBox="0 0 64 80"
               preserveAspectRatio="none"
@@ -144,7 +144,7 @@ export function Navbar({ settings }: NavbarProps) {
         </div>
 
         {/* Layer 2: Navbar Content (Menu & Actions on Green Canvas) */}
-        <div className="max-w-[1440px] mx-auto h-full px-4 md:px-8 flex items-center justify-end relative z-20">
+        <div className="max-w-360 mx-auto h-full px-4 md:px-8 flex items-center justify-end relative z-20">
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-7">
             <ul className="flex items-center gap-7">
@@ -223,7 +223,7 @@ export function Navbar({ settings }: NavbarProps) {
 
             {/* CTA Button: Gold PSB Button */}
             <Link href="/pendaftaran" className="ml-2">
-              <Button className="bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-green-950 font-bold px-5 py-2.5 h-auto rounded-full shadow-md hover:shadow-amber-400/25 transition-all hover:scale-105 active:scale-95 text-xs uppercase tracking-wider font-sans border border-amber-200/40 cursor-pointer">
+              <Button className="bg-linear-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-green-950 font-bold px-5 py-2.5 h-auto rounded-full shadow-md hover:shadow-amber-400/25 transition-all hover:scale-105 active:scale-95 text-xs uppercase tracking-wider font-sans border border-amber-200/40 cursor-pointer">
                 Daftar PSB
               </Button>
             </Link>

@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import {
-  ArrowLeft, CheckCircle, FileText, User, Users, MapPin,
+  ArrowLeft, FileText, User, Users, MapPin,
   Phone, Mail, Fingerprint, Calendar, Wallet, Download, ExternalLink,
-  ShieldCheck, AlertCircle, FolderOpen, CheckCircle2, Trash2, CreditCard,
-  Sparkles
+  AlertCircle, FolderOpen, Trash2, CreditCard
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -87,7 +86,7 @@ export function PendaftarDetailClient({ pendaftar, ortu, berkas, settings }: Pen
         tanggalDaftar: new Date(pendaftar.createdAt).toLocaleDateString('id-ID'),
         tahunAjaran: settings?.heroBadge ?? undefined,
       });
-    } catch (e) {
+    } catch {
       toast.error("Gagal membuat PDF");
     }
   };
@@ -316,6 +315,7 @@ export function PendaftarDetailClient({ pendaftar, ortu, berkas, settings }: Pen
                   <div className="relative group rounded-xl overflow-hidden border border-gray-100 aspect-video bg-gray-50 flex items-center justify-center">
                     {(berkas.buktiPembayaranUrl ?? berkas.buktiBayarUrl) ? (
                       <div className="w-full h-full relative">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img 
                           src={(berkas.buktiPembayaranUrl ?? berkas.buktiBayarUrl) || ""} 
                           alt="Bukti Transfer" 

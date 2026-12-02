@@ -66,7 +66,7 @@ export function ExportButton() {
       link.download = `laporan-ppdb-${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
       URL.revokeObjectURL(url);
-    } catch (err) {
+    } catch {
       alert("Gagal mengekspor data. Silakan coba lagi.");
     } finally {
       setIsExporting(false);

@@ -113,7 +113,7 @@ export default async function Home() {
             </div>
 
             {/* Right Column: Image */}
-            <div className="rounded-2xl overflow-hidden h-[400px] shadow-md border border-gray-100 relative bg-slate-100">
+            <div className="rounded-2xl overflow-hidden h-100 shadow-md border border-gray-100 relative bg-slate-100">
               {settings?.heroImageUrl ? (
                 <Image
                   src={settings.heroImageUrl}
@@ -178,12 +178,12 @@ export default async function Home() {
       </section>
 
       {/* Jenjang Pendidikan */}
-      <section className="py-14 bg-gradient-to-b from-sky-50/70 via-white to-white border-t border-gray-100 content-visibility-auto">
+      <section className="py-14 bg-linear-to-b from-sky-50/70 via-white to-white border-t border-gray-100 content-visibility-auto">
         <div className="max-w-6xl mx-auto px-4">
-          <div className="relative rounded-3xl bg-gradient-to-br from-[#38BDF8] via-[#2B7DE9] to-[#1D4ED8] p-6 sm:p-8 md:p-10 pt-12 md:pt-14 shadow-xl border-2 border-white/70">
+          <div className="relative rounded-3xl bg-linear-to-br from-[#38BDF8] via-[#2B7DE9] to-[#1D4ED8] p-6 sm:p-8 md:p-10 pt-12 md:pt-14 shadow-xl border-2 border-white/70">
             {/* Top Center Pill Badge */}
             <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-20">
-              <div className="px-6 sm:px-8 py-2 rounded-full bg-gradient-to-r from-[#60A5FA] via-[#38BDF8] to-[#2563EB] border-2 border-white/80 shadow-md whitespace-nowrap">
+              <div className="px-6 sm:px-8 py-2 rounded-full bg-linear-to-r from-[#60A5FA] via-[#38BDF8] to-[#2563EB] border-2 border-white/80 shadow-md whitespace-nowrap">
                 <h2 className="text-sm sm:text-base md:text-lg font-extrabold uppercase tracking-wider text-white drop-shadow-xs">
                   Jenjang Pendidikan
                 </h2>
@@ -198,7 +198,7 @@ export default async function Home() {
                   sub: "BALI BINA INSANI",
                   levelHint: "Usia Min. 3 Thn",
                   logoUrl: settings?.paudLogoUrl,
-                  cardBg: "bg-gradient-to-b from-[#F9B16E] to-[#EE964B]",
+                  cardBg: "bg-linear-to-b from-[#F9B16E] to-[#EE964B]",
                 },
                 {
                   slug: "mi",
@@ -206,7 +206,7 @@ export default async function Home() {
                   sub: "BALI BINA INSANI",
                   levelHint: "Setara SD",
                   logoUrl: settings?.miLogoUrl || "/logo-mi.jpg",
-                  cardBg: "bg-gradient-to-b from-[#237A6B] to-[#17584D]",
+                  cardBg: "bg-linear-to-b from-[#237A6B] to-[#17584D]",
                 },
                 {
                   slug: "mts",
@@ -214,7 +214,7 @@ export default async function Home() {
                   sub: "BALI BINA INSANI",
                   levelHint: "Setara SMP",
                   logoUrl: settings?.mtsLogoUrl,
-                  cardBg: "bg-gradient-to-b from-[#4DA6E8] to-[#2F89D1]",
+                  cardBg: "bg-linear-to-b from-[#4DA6E8] to-[#2F89D1]",
                 },
                 {
                   slug: "ma",
@@ -222,7 +222,7 @@ export default async function Home() {
                   sub: "BALI BINA INSANI",
                   levelHint: "Setara SMA",
                   logoUrl: settings?.maLogoUrl,
-                  cardBg: "bg-gradient-to-b from-[#334F9E] to-[#243978]",
+                  cardBg: "bg-linear-to-b from-[#334F9E] to-[#243978]",
                 },
               ].map((item) => (
                 <Link
@@ -320,7 +320,7 @@ export default async function Home() {
             </p>
             <div className="relative mt-7">
               <Link href="/pendaftaran">
-                <Button className="bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-green-950 font-bold px-6 py-3.5 h-auto rounded-full shadow-xl shadow-black/25 hover:scale-105 active:scale-95 transition-all inline-flex items-center justify-center gap-2 text-sm md:text-base w-full sm:w-auto uppercase tracking-wider border border-amber-200/50">
+                <Button className="bg-linear-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-green-950 font-bold px-6 py-3.5 h-auto rounded-full shadow-xl shadow-black/25 hover:scale-105 active:scale-95 transition-all inline-flex items-center justify-center gap-2 text-sm md:text-base w-full sm:w-auto uppercase tracking-wider border border-amber-200/50">
                   Klik Disini Untuk Mendaftar <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
