@@ -27,6 +27,7 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
   const [currentIndex, setCurrentIndex] = React.useState(0);
   const [hasHydrated, setHasHydrated] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
+  const [videoReady, setVideoReady] = React.useState<Record<string, boolean>>({});
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [autoplayPlugin, setAutoplayPlugin] = React.useState<any>(null);
 
@@ -110,24 +111,15 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
           <CarouselItem key={slide.id} className="pl-0 border-none outline-none">
             <section className="relative w-full flex flex-col md:flex-row md:items-center overflow-hidden bg-[#1A4D2E] md:h-162.5 contain-layout-paint">
               {/* Photo or Video Container: Dedicated 16:9 Aspect Ratio on Mobile & Fullcover Background on Desktop */}
-              <div className="relative w-full aspect-video sm:aspect-2/1 md:aspect-auto md:absolute md:inset-0 z-0 overflow-hidden shrink-0 shadow-sm md:shadow-none bg-black">
+              <div className="relative w-full aspect-video sm:aspect-2/1 md:aspect-auto md:absolute md:inset-0 z-0 overflow-hidden shrink-0 shadow-sm md:shadow-none bg-linear-to-br from-[#1A4D2E] via-[#143d24] to-[#0d2918]">
                 <div className="w-full h-full md:absolute md:inset-0">
                   {shouldRenderImage(index) && slide.bgImageUrl && (() => {
                     const mediaUrl = resolveMediaUrl(slide.bgImageUrl);
                     const isVideo = isVideoUrl(mediaUrl) || isVideoUrl(slide.bgImageUrl);
+                    const isReady = Boolean(videoReady[slide.id]);
 
                     return isVideo ? (
                       <video
-                        ref={(el) => {
-                          if (el) {
-                            el.defaultMuted = true;
-                            el.muted = isMuted;
-                            const p = el.play();
-                            if (p !== undefined) {
-                              p.catch(() => { });
-                            }
-                          }
-                        }}
                         key={mediaUrl}
                         src={mediaUrl}
                         autoPlay
@@ -135,11 +127,20 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
                         loop
                         playsInline
                         preload="auto"
-                        className="w-full h-full object-cover object-center"
-                      >
-                        <source src={mediaUrl} type="video/mp4" />
-                        <source src={mediaUrl} type="video/webm" />
-                      </video>
+                        onLoadedData={() =>
+                          setVideoReady((prev) => (prev[slide.id] ? prev : { ...prev, [slide.id]: true }))
+                        }
+                        onCanPlay={(e) => {
+                          const vid = e.currentTarget;
+                          if (vid.paused) {
+                            vid.play().catch(() => {});
+                          }
+                          setVideoReady((prev) => (prev[slide.id] ? prev : { ...prev, [slide.id]: true }));
+                        }}
+                        className={`w-full h-full object-cover object-center transition-opacity duration-500 ${
+                          isReady ? "opacity-100" : "opacity-0"
+                        }`}
+                      />
                     ) : (
                       <div className="w-full h-full md:absolute md:inset-0 transition-transform duration-[10000ms] group-hover:scale-105 ease-out">
                         <Image
