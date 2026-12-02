@@ -205,7 +205,7 @@ export default async function Home() {
                   code: "MI",
                   sub: "BALI BINA INSANI",
                   levelHint: "Setara SD",
-                  logoUrl: settings?.miLogoUrl,
+                  logoUrl: settings?.miLogoUrl || "/logo-mi.jpg",
                   cardBg: "bg-gradient-to-b from-[#237A6B] to-[#17584D]",
                 },
                 {

@@ -56,14 +56,17 @@ function getLogoFromSettings(
   slug: LembagaSlug,
   settings: Awaited<ReturnType<typeof getSiteSettings>>
 ) {
-  if (!settings) return null;
+  const defaults: Partial<Record<LembagaSlug, string>> = {
+    mi: "/logo-mi.jpg",
+  };
+  if (!settings) return defaults[slug] || null;
   const map: Record<LembagaSlug, string | null | undefined> = {
     paud: settings.paudLogoUrl,
     mi: settings.miLogoUrl,
     mts: settings.mtsLogoUrl,
     ma: settings.maLogoUrl,
   };
-  return map[slug] || null;
+  return map[slug] || defaults[slug] || null;
 }
 
 function getDeskripsiFromSettings(
@@ -250,9 +253,21 @@ export default async function LembagaDetailPage({
           <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             {/* Header orange-to-green accent matching brochure */}
             <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 flex items-center gap-3 text-white">
-              <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                <Coins className="w-5 h-5" />
-              </div>
+              {logoUrl ? (
+                <div className="w-10 h-10 rounded-full bg-white p-1 flex items-center justify-center shrink-0 relative overflow-hidden shadow-xs">
+                  <Image
+                    src={logoUrl}
+                    alt={`Logo ${lembaga.code}`}
+                    fill
+                    className="object-contain p-1"
+                    sizes="40px"
+                  />
+                </div>
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                  <Coins className="w-5 h-5" />
+                </div>
+              )}
               <div>
                 <h2 className="text-base md:text-lg font-extrabold tracking-wide uppercase">
                   Biaya Pendaftaran Santri Baru
@@ -264,7 +279,7 @@ export default async function LembagaDetailPage({
             {/* Table matching the reference image */}
             <div className="bg-[#0B5D46] text-white">
               <div className="grid grid-cols-12 border-b border-white/25 bg-[#084937]">
-                <div className="col-span-6 px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-white/80">
+                <div className="col-span-6 px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-white/90">
                   Komponen Biaya
                 </div>
                 <div className="col-span-6 px-5 py-3.5 text-sm md:text-base font-extrabold uppercase tracking-wide text-amber-300 border-l border-white/25">
@@ -273,36 +288,29 @@ export default async function LembagaDetailPage({
               </div>
 
               {lembaga.biaya.items.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="grid grid-cols-12 border-b border-white/20 last:border-none"
-                >
-                  <div className="col-span-6 px-5 py-3.5">
-                    <p className="font-semibold text-sm md:text-base">{item.label}</p>
-                    {item.includes && item.includes.length > 0 && (
-                      <div className="mt-2 space-y-1.5 pl-1">
-                        <p className="text-xs text-white/75 italic">include:</p>
-                        {item.includes.map((inc, i) => (
-                          <p key={i} className="text-sm text-white/95">
+                <div key={idx} className="border-b border-white/20 last:border-none">
+                  <div className="grid grid-cols-12">
+                    <div className="col-span-6 px-5 py-3.5">
+                      <p className="font-semibold text-sm md:text-base">{item.label}</p>
+                    </div>
+                    <div className="col-span-6 px-5 py-3.5 border-l border-white/25">
+                      <p className="font-bold text-sm md:text-base text-white">{item.nominal}</p>
+                    </div>
+                  </div>
+                  {item.includes && item.includes.length > 0 && (
+                    <div className="border-t border-white/20 py-2">
+                      {item.includes.map((inc, i) => (
+                        <div key={i} className="grid grid-cols-12">
+                          <div className="col-span-6 px-5 py-1.5 text-sm text-white/95">
                             {inc}
-                          </p>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <div className="col-span-6 px-5 py-3.5 border-l border-white/25">
-                    <p className="font-bold text-sm md:text-base text-white">{item.nominal}</p>
-                    {item.includes && item.includes.length > 0 && (
-                      <div className="mt-2 space-y-1.5">
-                        <p className="text-xs opacity-0 select-none">include</p>
-                        {item.includes.map((_, i) => (
-                          <p key={i} className="text-sm flex items-center text-amber-300 font-bold">
+                          </div>
+                          <div className="col-span-6 px-5 py-1.5 border-l border-white/25 flex items-center text-amber-300 font-bold">
                             <Check className="w-4 h-4 stroke-[3]" />
-                          </p>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
