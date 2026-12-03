@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { CheckCircle, Copy, Home, FileText, Loader2 } from "lucide-react";
+import { CheckCircle, Copy, MessageCircle, FileText, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
@@ -73,11 +72,11 @@ function SuksesPageContent() {
       <div className="container mx-auto px-4 max-w-2xl text-center">
         <div className="bg-white p-8 md:p-12 rounded-3xl border border-border shadow-2xl relative overflow-hidden transition-all hover:shadow-primary/5">
           <div className="absolute top-0 left-0 w-full h-2 bg-linear-to-r from-primary via-primary-light to-gold"></div>
-          
+
           <div className="w-24 h-24 bg-green-50 text-green-700 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner animate-in zoom-in duration-500">
             <CheckCircle className="w-12 h-12" />
           </div>
-          
+
           <h1 className="text-3xl font-heading font-bold text-primary mb-2">Pendaftaran Berhasil!</h1>
           <p className="text-muted-foreground mb-8">
             Terima kasih, data pendaftaran Anda telah kami terima dan sedang dalam antrean verifikasi oleh Panitia PPDB.
@@ -94,26 +93,26 @@ function SuksesPageContent() {
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4 mb-8">
-            <Button 
-                onClick={copyCode}
-                variant="outline" 
-                className="h-12 border-slate-200 text-slate-600 hover:bg-slate-50 gap-2 w-full font-bold"
+            <Button
+              onClick={copyCode}
+              variant="outline"
+              className="h-12 border-slate-200 text-slate-600 hover:bg-slate-50 gap-2 w-full font-bold"
             >
               <Copy className="w-4 h-4" /> Salin Kode
             </Button>
-            <Button 
-                onClick={handleDownload}
-                disabled={loading || !data}
-                className="h-12 bg-gold hover:bg-gold-dark text-white gap-2 w-full font-bold shadow-lg shadow-gold/20"
+            <Button
+              onClick={handleDownload}
+              disabled={loading || !data}
+              className="h-12 bg-gold hover:bg-gold-dark text-white gap-2 w-full font-bold shadow-lg shadow-gold/20"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />} 
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
               Surat Keterangan (PDF)
             </Button>
           </div>
 
           <div className="text-left bg-primary/5 rounded-2xl p-6 mb-8 text-[13px] text-slate-600 border border-primary/10">
             <h4 className="font-bold text-primary mb-3 flex items-center gap-2">
-                <CheckCircle className="w-4 h-4" /> Langkah Selanjutnya:
+              <CheckCircle className="w-4 h-4" /> Langkah Selanjutnya:
             </h4>
             <ol className="list-decimal list-outside ml-4 space-y-2.5">
               <li>Panitia akan memverifikasi berkas Anda dalam 1-2 hari kerja.</li>
@@ -122,11 +121,16 @@ function SuksesPageContent() {
             </ol>
           </div>
 
-          <Link href="/">
-            <Button className="w-full h-14 bg-primary hover:bg-[#133d24] text-white font-black rounded-xl gap-2 text-base transition-transform active:scale-95 shadow-xl shadow-primary/20">
-              <Home className="w-5 h-5" /> KEMBALI KE BERANDA
+          <a
+            href="https://chat.whatsapp.com/Gs5YidpNlaSFMtjq6ip7I0?s=sh&p=a&iam=2"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block"
+          >
+            <Button className="w-full h-14 bg-[#16A34A] hover:bg-[#15803D] text-white font-black rounded-xl gap-2.5 text-sm sm:text-base transition-transform active:scale-95 shadow-xl shadow-green-600/20 cursor-pointer">
+              <MessageCircle className="w-5 h-5" /> GABUNG GRUP WHATSAPP SANTRI BARU
             </Button>
-          </Link>
+          </a>
         </div>
       </div>
     </div>

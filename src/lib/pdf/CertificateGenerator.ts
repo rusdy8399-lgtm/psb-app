@@ -1,5 +1,5 @@
 import jsPDF from "jspdf";
-import QRCode from "qrcode";
+import { resolveMediaUrl } from "@/lib/utils";
 
 export interface CertificateData {
   id?: string; // Santri ID for QR verification link
@@ -112,23 +112,52 @@ export const generateCertificate = async (data: CertificateData) => {
   
   if (data.pasFotoUrl) {
     try {
+      const resolvedPhotoUrl = resolveMediaUrl(data.pasFotoUrl);
+      const imgSrc = resolvedPhotoUrl.startsWith("/")
+        ? resolvedPhotoUrl
+        : `/api/proxy-image?url=${encodeURIComponent(resolvedPhotoUrl)}`;
+
       await new Promise((resolve) => {
         const img = new Image();
         img.crossOrigin = "Anonymous";
         img.onload = () => {
-          doc.addImage(img, "JPEG", photoX + 0.5, photoY + 0.5, photoW - 1, photoH - 1);
-          resolve(true);
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth || img.width || 300;
+            canvas.height = img.naturalHeight || img.height || 400;
+            const ctx = canvas.getContext("2d");
+            if (ctx) {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const jpegDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+              doc.addImage(jpegDataUrl, "JPEG", photoX + 0.5, photoY + 0.5, photoW - 1, photoH - 1);
+            } else {
+              doc.addImage(img, "JPEG", photoX + 0.5, photoY + 0.5, photoW - 1, photoH - 1);
+            }
+            resolve(true);
+          } catch (drawErr) {
+            console.error("Failed to convert santri photo for PDF", drawErr);
+            doc.setFontSize(10);
+            doc.text("PAS FOTO", 170, dataBoxY + 22, { align: "center" });
+            doc.text("3 X 4", 170, dataBoxY + 28, { align: "center" });
+            resolve(false);
+          }
         };
         img.onerror = () => {
-          console.error("Failed to load santri photo");
-          doc.setFontSize(8);
-          doc.text("FOTO ERROR", photoX + 15, photoY + 20, { align: "center" });
+          console.error("Failed to load santri photo:", imgSrc);
+          doc.setFontSize(10);
+          doc.text("PAS FOTO", 170, dataBoxY + 22, { align: "center" });
+          doc.text("3 X 4", 170, dataBoxY + 28, { align: "center" });
           resolve(false);
         };
-        img.src = `/api/proxy-image?url=${encodeURIComponent(data.pasFotoUrl!)}`;
+        img.src = imgSrc;
       });
     } catch (e) {
       console.error("PDF Photo Logic error", e);
+      doc.setFontSize(10);
+      doc.text("PAS FOTO", 170, dataBoxY + 22, { align: "center" });
+      doc.text("3 X 4", 170, dataBoxY + 28, { align: "center" });
     }
   } else {
     doc.setFontSize(10);
@@ -171,32 +200,6 @@ export const generateCertificate = async (data: CertificateData) => {
   doc.setFontSize(9);
   doc.text("1. Simpan kartu pendaftaran ini sebagai bukti pendaftaran yang sah.", 18, infoY + 13);
   doc.text("2. Harap membawa dokumen fisik (KK, Akta Kelahiran, Ijazah) pada jadwal ujian test masuk.", 18, infoY + 19);
-
-  // --- QR Code Implementation ---
-  const qrY = infoY + 25 + 12;
-  const qrSize = 35;
-
-  try {
-    // WhatsApp Group URL decoded from user's upload
-    const waGroupUrl = "https://chat.whatsapp.com/Kx5FYg94wFZJCD44EPakmB";
-    
-    const qrDataUrl = await QRCode.toDataURL(waGroupUrl, {
-      margin: 1,
-      width: 256,
-      errorCorrectionLevel: 'M'
-    });
-
-    doc.addImage(qrDataUrl, "PNG", 15, qrY, qrSize, qrSize);
-    
-    doc.setFontSize(8);
-    doc.setTextColor(150, 150, 150);
-    doc.text("Grup WhatsApp Wali Santri", 15, qrY + qrSize + 5);
-  } catch (qrErr) {
-    console.error("QR Code Generation failed", qrErr);
-    // Draw placeholder if QR fails
-    doc.rect(15, qrY, qrSize, qrSize);
-    doc.text("QR ERROR", 15 + qrSize/2, qrY + qrSize/2, { align: 'center' });
-  }
 
   // Output
   const safeName = (data.namaLengkap || "PENDAFTAR").toUpperCase().replace(/[^a-zA-Z0-9]/g, "-");

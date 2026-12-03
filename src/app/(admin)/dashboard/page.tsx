@@ -3,8 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { pendaftar } from "@/lib/db/schema";
-import { sql, desc, eq, gte } from "drizzle-orm";
+import { pendaftar, berkasDokumen } from "@/lib/db/schema";
+import { sql, desc, eq, gte, inArray } from "drizzle-orm";
 import { ExportButton } from "@/components/admin/ExportButton";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +33,19 @@ export default async function DashboardHomePage() {
   const mtsCount = mtsRes[0].count || 0;
   const maCount = maRes[0].count || 0;
   const newCount = newRes[0].count || 0;
+
+  const recentIds = recentPendaftar.map((p) => p.id);
+  const recentBerkas =
+    recentIds.length > 0
+      ? await db
+          .select({
+            pendaftarId: berkasDokumen.pendaftarId,
+            ocrStatus: berkasDokumen.ocrStatus,
+          })
+          .from(berkasDokumen)
+          .where(inArray(berkasDokumen.pendaftarId, recentIds))
+      : [];
+  const recentOcrMap = new Map(recentBerkas.map((b) => [b.pendaftarId, b.ocrStatus]));
 
   const stats = [
     { name: "Total Pendaftar", value: totalCount.toString(), icon: Users, color: "text-blue-500", bg: "bg-blue-100" },
@@ -79,27 +92,39 @@ export default async function DashboardHomePage() {
           <CardContent className="p-0">
             <div className="divide-y divide-slate-50 text-slate-600">
               {recentPendaftar.length > 0 ? (
-                recentPendaftar.map((p, idx) => (
-                  <div key={p.id} className="flex items-center justify-between p-6 hover:bg-slate-50 transition-all group">
-                    <div className="flex items-center gap-5">
-                      <div className="w-12 h-12 bg-primary/5 text-primary rounded-xl flex items-center justify-center font-bold border border-primary/10 group-hover:bg-primary group-hover:text-white transition-all duration-300">
-                        {idx + 1}
+                recentPendaftar.map((p, idx) => {
+                  const ocrStatus = recentOcrMap.get(p.id);
+                  return (
+                    <div key={p.id} className="flex items-center justify-between p-6 hover:bg-slate-50 transition-all group">
+                      <div className="flex items-center gap-5">
+                        <div className="w-12 h-12 bg-primary/5 text-primary rounded-xl flex items-center justify-center font-bold border border-primary/10 group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                          {idx + 1}
+                        </div>
+                        <div>
+                          <p className="font-bold text-slate-800">{p.namaLengkap}</p>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">{p.jenjang} • {p.kodePendaftaran}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-bold text-slate-800">{p.namaLengkap}</p>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">{p.jenjang} • {p.kodePendaftaran}</p>
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        {ocrStatus === "matched" ? (
+                          <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Cocok (OCR)
+                          </span>
+                        ) : ocrStatus === "review" ? (
+                          <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                            Perlu Cek Manual
+                          </span>
+                        ) : null}
+                        <span className={`inline-flex items-center rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest border bg-emerald-50 text-emerald-700 border-emerald-100`}>
+                          {p.status || "Terdaftar"}
+                        </span>
+                        <Link href={`/dashboard/pendaftar/${p.id}`}>
+                          <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/5 font-bold rounded-lg px-4 transition-colors">Detail</Button>
+                        </Link>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <span className={`inline-flex items-center rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest border bg-emerald-50 text-emerald-700 border-emerald-100`}>
-                        Terdaftar
-                      </span>
-                      <Link href={`/dashboard/pendaftar/${p.id}`}>
-                        <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/5 font-bold rounded-lg px-4 transition-colors">Detail</Button>
-                      </Link>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <div className="p-12 text-center text-slate-400 font-medium">Belum ada pendaftar terbaru.</div>
               )}

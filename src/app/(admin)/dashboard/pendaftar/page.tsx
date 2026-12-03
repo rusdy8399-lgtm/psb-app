@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Search, Filter, Eye } from "lucide-react";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { pendaftar } from "@/lib/db/schema";
-import { desc, like, or, sql } from "drizzle-orm";
+import { pendaftar, berkasDokumen } from "@/lib/db/schema";
+import { desc, inArray, like, or, sql } from "drizzle-orm";
 import { Pagination } from "@/components/admin/Pagination";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +42,23 @@ export default async function PendaftarPage({
 
   const totalCount = countRes[0].count || 0;
   const totalPages = Math.ceil(totalCount / limit);
+
+  const pendaftarIds = data.map((p) => p.id);
+  const berkasList =
+    pendaftarIds.length > 0
+      ? await db
+          .select({
+            pendaftarId: berkasDokumen.pendaftarId,
+            ocrStatus: berkasDokumen.ocrStatus,
+            paymentStatus: berkasDokumen.paymentStatus,
+            ocrNominal: berkasDokumen.ocrNominal,
+            ocrBank: berkasDokumen.ocrBank,
+          })
+          .from(berkasDokumen)
+          .where(inArray(berkasDokumen.pendaftarId, pendaftarIds))
+      : [];
+
+  const berkasMap = new Map(berkasList.map((b) => [b.pendaftarId, b]));
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -81,37 +98,67 @@ export default async function PendaftarPage({
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-400">Nama Lengkap</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-400">Jenjang</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-400">Asal Sekolah</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-400">Verifikasi OCR</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-400">Status</TableHead>
                 <TableHead className="text-right font-bold text-[10px] uppercase tracking-widest text-slate-400 pr-6">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.length > 0 ? (
-                data.map((p) => (
-                  <TableRow key={p.id} className="hover:bg-slate-50/50 transition-colors border-b border-slate-50 last:border-none group">
-                    <TableCell className="font-mono font-bold text-primary text-xs tracking-tighter pl-6">{p.kodePendaftaran}</TableCell>
-                    <TableCell className="font-bold text-slate-700">{p.namaLengkap}</TableCell>
-                    <TableCell className="font-bold text-[10px] uppercase tracking-widest text-slate-500/80">{p.jenjang}</TableCell>
-                    <TableCell className="text-slate-500 text-sm font-medium">{p.asalSekolah}</TableCell>
-                    <TableCell>
-                      <span 
-                        className={`inline-flex items-center rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest border bg-emerald-50 text-emerald-700 border-emerald-100`}
-                      >
-                        Terdaftar
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right pr-6">
-                      <Link href={`/dashboard/pendaftar/${p.id}`}>
-                        <Button variant="ghost" size="sm" className="gap-2 text-slate-500 hover:text-primary hover:bg-primary/5 font-bold rounded-lg px-4 transition-all">
-                          <Eye className="w-4 h-4 opacity-70" /> Detail
-                        </Button>
-                      </Link>
-                    </TableCell>
-                  </TableRow>
-                ))
+                data.map((p) => {
+                  const berkas = berkasMap.get(p.id);
+                  const ocrStatus = berkas?.ocrStatus;
+                  const isApproved =
+                    berkas?.paymentStatus === "approved" || p.status === "Terkonfirmasi";
+                  return (
+                    <TableRow key={p.id} className="hover:bg-slate-50/50 transition-colors border-b border-slate-50 last:border-none group">
+                      <TableCell className="font-mono font-bold text-primary text-xs tracking-tighter pl-6">{p.kodePendaftaran}</TableCell>
+                      <TableCell className="font-bold text-slate-700">{p.namaLengkap}</TableCell>
+                      <TableCell className="font-bold text-[10px] uppercase tracking-widest text-slate-500/80">{p.jenjang}</TableCell>
+                      <TableCell className="text-slate-500 text-sm font-medium">{p.asalSekolah}</TableCell>
+                      <TableCell>
+                        {ocrStatus === "matched" ? (
+                          <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Cocok (OCR)
+                          </span>
+                        ) : ocrStatus === "review" ? (
+                          <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                            Perlu Cek Manual
+                          </span>
+                        ) : ocrStatus === "failed" ? (
+                          <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                            Gagal Baca
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold bg-slate-50 text-slate-600 border border-slate-200">
+                            Belum Dicek
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <span
+                          className={`inline-flex items-center rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest border ${
+                            isApproved
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                              : "bg-amber-50 text-amber-700 border-amber-100"
+                          }`}
+                        >
+                          {isApproved ? "Disetujui" : p.status || "Terdaftar"}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-right pr-6">
+                        <Link href={`/dashboard/pendaftar/${p.id}`}>
+                          <Button variant="ghost" size="sm" className="gap-2 text-slate-500 hover:text-primary hover:bg-primary/5 font-bold rounded-lg px-4 transition-all">
+                            <Eye className="w-4 h-4 opacity-70" /> Detail
+                          </Button>
+                        </Link>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-40 text-center text-slate-400 font-medium">
+                  <TableCell colSpan={7} className="h-40 text-center text-slate-400 font-medium">
                     Tidak ada data pendaftar ditemukan.
                   </TableCell>
                 </TableRow>

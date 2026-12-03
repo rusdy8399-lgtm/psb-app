@@ -3,9 +3,16 @@ import { db } from "@/lib/db";
 import { pendaftar, ortuWakil, berkasDokumen } from "@/lib/db/schema";
 import crypto from "crypto";
 import { Resend } from "resend";
-import { uploadToStorage } from "@/lib/upload";
+import { uploadToStorage, deleteFromStorage } from "@/lib/upload";
+import { extractR2Key } from "@/lib/r2";
+import { detectDocumentText, hasCachedOcrResult, isVisionOcrConfigured } from "@/lib/ocr/vision-ocr";
+import { parseTransferReceipt } from "@/lib/ocr/receipt-parser";
+import { checkDailyOcrQuota, checkOcrRateLimit, getClientIp } from "@/lib/ocr/quota-guard";
 
 export const dynamic = "force-dynamic";
+
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_PROOF_MIME_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
 
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
@@ -43,6 +50,21 @@ function normalizeWhatsApp(phone: string): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = getClientIp(req);
+    const rateLimit = checkOcrRateLimit(clientIp, "submit-ppdb");
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            "Terlalu banyak percobaan pendaftaran dari perangkat Anda. Silakan tunggu beberapa menit lalu coba lagi.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+        }
+      );
+    }
+
     console.log("PPDB API: Starting request processing...");
     const formData = await req.formData();
     console.log("PPDB API: FormData extracted.");
@@ -87,6 +109,29 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Nomor WhatsApp wajib diisi" }, { status: 400 });
     }
 
+    if (!data.namaPengirim.trim()) {
+      return NextResponse.json({ error: "Nama rekening pengirim wajib diisi" }, { status: 400 });
+    }
+
+    const buktiEntry = formData.get("fileBukti");
+    if (!buktiEntry || typeof buktiEntry === "string" || buktiEntry.size === 0) {
+      return NextResponse.json({ error: "Bukti transfer wajib diunggah" }, { status: 400 });
+    }
+
+    if (!ALLOWED_PROOF_MIME_TYPES.has((buktiEntry.type || "").toLowerCase())) {
+      return NextResponse.json(
+        { error: "Format bukti transfer harus berupa gambar JPG, PNG, atau WEBP" },
+        { status: 400 }
+      );
+    }
+
+    if (buktiEntry.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "Ukuran file bukti transfer maksimal 5 MB" },
+        { status: 400 }
+      );
+    }
+
     // Generate IDs
     const studentId = crypto.randomUUID();
     const currentYear = new Date().getFullYear();
@@ -100,10 +145,24 @@ export async function POST(req: NextRequest) {
       akta: formData.get("fileAkta") as File,
       ijazah: formData.get("fileIjazah") as File,
       foto: formData.get("fileFoto") as File,
-      bukti: formData.get("fileBukti") as File,
+      bukti: buktiEntry,
     };
 
-    // Run all uploads in parallel
+    for (const [label, optionalFile] of Object.entries({
+      KK: files.kk,
+      Akta: files.akta,
+      Ijazah: files.ijazah,
+      "Pas Foto": files.foto,
+    })) {
+      if (optionalFile && typeof optionalFile !== "string" && optionalFile.size > MAX_UPLOAD_BYTES) {
+        return NextResponse.json(
+          { error: `Ukuran file ${label} maksimal 5 MB` },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Run all uploads to Cloudflare R2 in parallel
     const [urlKk, urlAkta, urlIjazah, urlFoto, urlBukti] = await Promise.all([
       saveFile(files.kk, "kk"),
       saveFile(files.akta, "akta"),
@@ -120,6 +179,88 @@ export async function POST(req: NextRequest) {
       bukti: urlBukti,
     };
     console.log("PPDB API: Files processed successfully.");
+
+    // Extract R2 metadata for payment proof
+    const buktiR2Key = urlBukti ? extractR2Key(urlBukti) : null;
+    const buktiMimeType = files.bukti.type || "image/jpeg";
+    const buktiFileSize = files.bukti.size;
+
+    // Run Google Cloud Vision OCR (DOCUMENT_TEXT_DETECTION) after R2 upload succeeds
+    let ocrResult = parseTransferReceipt("");
+    let ocrExecuted = false;
+    if (urlBukti && isVisionOcrConfigured()) {
+      try {
+        const buktiArrayBuffer = await files.bukti.arrayBuffer();
+        const buktiBuffer = Buffer.from(buktiArrayBuffer);
+        const fromCache = hasCachedOcrResult(buktiBuffer);
+        const quota = fromCache ? { allowed: true } : await checkDailyOcrQuota();
+
+        if (!fromCache && !quota.allowed) {
+          console.warn("PPDB OCR skipped: daily quota safety cap reached");
+          ocrResult = {
+            rawText: "",
+            bank: null,
+            nominal: null,
+            tanggal: null,
+            pengirim: null,
+            isSuccessStatus: false,
+            recipientMatched: false,
+            amountMatched: false,
+            hasTransferIndicator: false,
+            isTransferReceipt: true,
+            rejectionReason: null,
+            ocrStatus: "review",
+          };
+        } else {
+          const siteSettings = await db.query.pengaturanWeb.findFirst();
+          const rawText = await detectDocumentText(buktiBuffer);
+          ocrResult = parseTransferReceipt(rawText, {
+            expectedAccount: siteSettings?.infoRekening,
+            expectedAmount: siteSettings?.biayaRegistrasi,
+          });
+          ocrExecuted = true;
+          console.log(
+            `PPDB OCR: isReceipt=${ocrResult.isTransferReceipt}, status=${ocrResult.ocrStatus}, bank=${ocrResult.bank}, nominal=${ocrResult.nominal}`
+          );
+        }
+      } catch (ocrErr) {
+        console.warn("PPDB OCR failed (falling back to manual review):", ocrErr);
+        ocrResult = {
+          rawText: "",
+          bank: null,
+          nominal: null,
+          tanggal: null,
+          pengirim: null,
+          isSuccessStatus: false,
+          recipientMatched: false,
+          amountMatched: false,
+          hasTransferIndicator: false,
+          isTransferReceipt: true,
+          rejectionReason: null,
+          ocrStatus: "review",
+        };
+      }
+    }
+
+    // Layer 1 enforcement: reject non-receipt uploads cleanly & clean up R2 objects
+    if (ocrExecuted && !ocrResult.isTransferReceipt) {
+      await Promise.allSettled([
+        deleteFromStorage(urlKk),
+        deleteFromStorage(urlAkta),
+        deleteFromStorage(urlIjazah),
+        deleteFromStorage(urlFoto),
+        deleteFromStorage(urlBukti),
+      ]);
+      return NextResponse.json(
+        {
+          error: "Bukti transfer ditolak",
+          details:
+            ocrResult.rejectionReason ||
+            "Gambar tidak terdeteksi sebagai bukti transfer yang valid.",
+        },
+        { status: 422 }
+      );
+    }
 
     // Database Inserts (Transactional)
     console.log("PPDB API: Starting transaction...");
@@ -166,8 +307,18 @@ export async function POST(req: NextRequest) {
         ijazahUrl: urls.ijazah || "",
         pasFotoUrl: urls.foto || "",
         buktiPembayaranUrl: urls.bukti || "",
+        buktiR2Key,
+        buktiMimeType,
+        buktiFileSize,
         namaPengirim: data.namaPengirim,
         tanggalTransfer: data.tanggalTransfer,
+        ocrRawText: ocrResult.rawText || null,
+        ocrNominal: ocrResult.nominal,
+        ocrBank: ocrResult.bank,
+        ocrPengirim: ocrResult.pengirim,
+        ocrTanggal: ocrResult.tanggal,
+        ocrStatus: ocrResult.ocrStatus,
+        paymentStatus: "pending", // Always pending until admin manually approves
       });
     });
 

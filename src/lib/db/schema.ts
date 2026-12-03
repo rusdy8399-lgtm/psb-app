@@ -90,8 +90,18 @@ export const berkasDokumen = sqliteTable("berkas_dokumen", {
   ijazahUrl: text("ijazah_url").notNull(),
   pasFotoUrl: text("pas_foto_url").notNull(),
   buktiPembayaranUrl: text("bukti_pembayaran_url").notNull(),
+  buktiR2Key: text("bukti_r2_key"),
+  buktiMimeType: text("bukti_mime_type"),
+  buktiFileSize: integer("bukti_file_size"),
   namaPengirim: text("nama_pengirim").notNull(),
   tanggalTransfer: text("tanggal_transfer").notNull(),
+  ocrRawText: text("ocr_raw_text"),
+  ocrNominal: text("ocr_nominal"),
+  ocrBank: text("ocr_bank"),
+  ocrPengirim: text("ocr_pengirim"),
+  ocrTanggal: text("ocr_tanggal"),
+  ocrStatus: text("ocr_status").default("pending"), // 'matched' | 'review' | 'failed' | 'pending'
+  paymentStatus: text("payment_status").default("pending"), // 'pending' | 'approved' | 'rejected'
 });
 
 export const kegiatan = sqliteTable("kegiatan", {

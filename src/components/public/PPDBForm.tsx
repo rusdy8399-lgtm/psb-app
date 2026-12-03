@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   CreditCard, UploadCloud, CheckCircle2, AlertCircle,
   User, Users, FolderOpen, ShieldCheck, ChevronRight, ChevronLeft,
-  Camera, Wallet, Check, Coins, BookOpen, ExternalLink, ArrowRight
+  Camera, Wallet, Check, Coins, BookOpen, ExternalLink, ArrowRight, Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { fastPrepareImage } from "@/lib/client-upload";
+import {
+  clearPPDBDraft,
+  loadPPDBDraft,
+  loadPPDBDraftFiles,
+  savePPDBDraft,
+  savePPDBDraftFile,
+} from "@/lib/client-draft";
 import { getLembagaBySlug } from "@/lib/lembaga-data";
 
 interface PPDBFormProps {
@@ -36,6 +43,12 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
   const [step, setStep] = useState(initialJenjang ? 1 : 0); // 0: Select Jenjang, 1: A, 2: B, 3: C, 4: D
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [receiptCheck, setReceiptCheck] = useState<{
+    status: "idle" | "checking" | "matched" | "review" | "rejected" | "pending" | "rate_limited";
+    message: string | null;
+    bank?: string | null;
+    nominal?: string | null;
+  }>({ status: "idle", message: null });
 
   // Form State
   const [formData, setFormData] = useState({
@@ -71,6 +84,160 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
     fileBukti: null,
   });
 
+  const isDraftHydratedRef = useRef(false);
+
+  // Restore last opened step, form inputs, and uploaded files after refresh
+  useEffect(() => {
+    let cancelled = false;
+
+    async function restoreDraft() {
+      const [savedDraft, savedFiles] = await Promise.all([
+        Promise.resolve().then(() => loadPPDBDraft()),
+        loadPPDBDraftFiles(),
+      ]);
+
+      if (cancelled) return;
+
+      if (savedDraft) {
+        const mergedJenjang =
+          initialJenjang ||
+          (typeof savedDraft.formData.jenjang === "string"
+            ? savedDraft.formData.jenjang
+            : "");
+
+        setFormData((prev) => ({
+          ...prev,
+          jenjang: mergedJenjang,
+          namaLengkap:
+            typeof savedDraft.formData.namaLengkap === "string"
+              ? savedDraft.formData.namaLengkap
+              : prev.namaLengkap,
+          tempatLahir:
+            typeof savedDraft.formData.tempatLahir === "string"
+              ? savedDraft.formData.tempatLahir
+              : prev.tempatLahir,
+          tanggalLahir:
+            typeof savedDraft.formData.tanggalLahir === "string"
+              ? savedDraft.formData.tanggalLahir
+              : prev.tanggalLahir,
+          jenisKelamin:
+            typeof savedDraft.formData.jenisKelamin === "string"
+              ? savedDraft.formData.jenisKelamin
+              : prev.jenisKelamin,
+          email:
+            typeof savedDraft.formData.email === "string"
+              ? savedDraft.formData.email
+              : prev.email,
+          alamat:
+            typeof savedDraft.formData.alamat === "string"
+              ? savedDraft.formData.alamat
+              : prev.alamat,
+          nik:
+            typeof savedDraft.formData.nik === "string"
+              ? savedDraft.formData.nik
+              : prev.nik,
+          nisn:
+            typeof savedDraft.formData.nisn === "string"
+              ? savedDraft.formData.nisn
+              : prev.nisn,
+          noKk:
+            typeof savedDraft.formData.noKk === "string"
+              ? savedDraft.formData.noKk
+              : prev.noKk,
+          asalSekolah:
+            typeof savedDraft.formData.asalSekolah === "string"
+              ? savedDraft.formData.asalSekolah
+              : prev.asalSekolah,
+          namaAyah:
+            typeof savedDraft.formData.namaAyah === "string"
+              ? savedDraft.formData.namaAyah
+              : prev.namaAyah,
+          pekerjaanAyah:
+            typeof savedDraft.formData.pekerjaanAyah === "string"
+              ? savedDraft.formData.pekerjaanAyah
+              : prev.pekerjaanAyah,
+          penghasilanAyah:
+            typeof savedDraft.formData.penghasilanAyah === "string"
+              ? savedDraft.formData.penghasilanAyah
+              : prev.penghasilanAyah,
+          namaIbu:
+            typeof savedDraft.formData.namaIbu === "string"
+              ? savedDraft.formData.namaIbu
+              : prev.namaIbu,
+          pekerjaanIbu:
+            typeof savedDraft.formData.pekerjaanIbu === "string"
+              ? savedDraft.formData.pekerjaanIbu
+              : prev.pekerjaanIbu,
+          noHpWali:
+            typeof savedDraft.formData.noHpWali === "string"
+              ? savedDraft.formData.noHpWali
+              : prev.noHpWali,
+          namaPengirim:
+            typeof savedDraft.formData.namaPengirim === "string"
+              ? savedDraft.formData.namaPengirim
+              : prev.namaPengirim,
+          pernyataanCorrect:
+            typeof savedDraft.formData.pernyataanCorrect === "boolean"
+              ? savedDraft.formData.pernyataanCorrect
+              : prev.pernyataanCorrect,
+        }));
+
+        let nextStep = Math.max(0, Math.min(4, Math.trunc(savedDraft.step)));
+        if (initialJenjang && nextStep === 0) {
+          nextStep = 1;
+        }
+        if (nextStep > 0 && !mergedJenjang) {
+          nextStep = 0;
+        }
+        setStep(nextStep);
+      }
+
+      const hasAnySavedFile = Object.values(savedFiles).some((f) => f !== null);
+      if (hasAnySavedFile) {
+        setFiles((prev) => ({ ...prev, ...savedFiles }));
+      }
+
+      if (
+        savedFiles.fileBukti &&
+        savedDraft?.receiptCheck &&
+        (savedDraft.receiptCheck.status === "matched" ||
+          savedDraft.receiptCheck.status === "review" ||
+          savedDraft.receiptCheck.status === "pending")
+      ) {
+        setReceiptCheck(savedDraft.receiptCheck);
+      }
+
+      isDraftHydratedRef.current = true;
+    }
+
+    void restoreDraft();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialJenjang]);
+
+  // Persist current step, formData, and settled receipt check whenever edited
+  useEffect(() => {
+    if (!isDraftHydratedRef.current) return;
+    const settledReceiptCheck =
+      receiptCheck.status === "matched" ||
+      receiptCheck.status === "review" ||
+      receiptCheck.status === "pending"
+        ? {
+            status: receiptCheck.status,
+            message: receiptCheck.message,
+            bank: receiptCheck.bank,
+            nominal: receiptCheck.nominal,
+          }
+        : { status: "idle" as const, message: null };
+
+    savePPDBDraft({
+      step,
+      formData,
+      receiptCheck: settledReceiptCheck,
+    });
+  }, [step, formData, receiptCheck]);
+
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
@@ -78,14 +245,110 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
   const handleFileChange = async (field: string, file: File | null) => {
     if (!file) {
       setFiles(prev => ({ ...prev, [field]: null }));
+      void savePPDBDraftFile(field, null);
+      if (field === "fileBukti") {
+        setReceiptCheck({ status: "idle", message: null });
+      }
       return;
     }
 
+    const maxBytes = 5 * 1024 * 1024;
+    if (field === "fileBukti") {
+      const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+      if (!allowedTypes.includes(file.type.toLowerCase())) {
+        toast.error("Format bukti transfer harus berupa gambar JPG, PNG, atau WEBP.");
+        return;
+      }
+      if (file.size > maxBytes) {
+        toast.error("Ukuran file bukti transfer maksimal 5 MB.");
+        return;
+      }
+    }
+
+    let preparedFile: File = file;
     try {
       const processed = await fastPrepareImage(file, 1600, 0.82);
-      setFiles(prev => ({ ...prev, [field]: processed }));
+      if (processed.size > maxBytes) {
+        toast.error("Ukuran file setelah kompresi melebihi 5 MB.");
+        return;
+      }
+      preparedFile = processed;
     } catch {
-      setFiles(prev => ({ ...prev, [field]: file }));
+      if (file.size > maxBytes) {
+        toast.error("Ukuran file maksimal 5 MB.");
+        return;
+      }
+    }
+
+    if (field !== "fileBukti") {
+      setFiles(prev => ({ ...prev, [field]: preparedFile }));
+      void savePPDBDraftFile(field, preparedFile);
+      return;
+    }
+
+    setFormError(null);
+    setReceiptCheck({
+      status: "checking",
+      message: "Memeriksa teks bukti transfer dengan OCR...",
+    });
+
+    try {
+      const checkData = new FormData();
+      checkData.append("fileBukti", preparedFile);
+      const res = await fetch("/api/ppdb/check-receipt", {
+        method: "POST",
+        body: checkData,
+      });
+      const data = (await res.json()) as {
+        valid?: boolean;
+        status?: "matched" | "review" | "rejected" | "pending" | "rate_limited";
+        message?: string;
+        bank?: string | null;
+        nominal?: string | null;
+      };
+
+      if (res.status === 429 || data.status === "rate_limited") {
+        const msg =
+          data.message ||
+          "Terlalu banyak percobaan pengecekan bukti transfer. Silakan tunggu beberapa menit lalu coba lagi.";
+        setFiles(prev => ({ ...prev, fileBukti: null }));
+        void savePPDBDraftFile("fileBukti", null);
+        setReceiptCheck({ status: "rate_limited", message: msg });
+        toast.error(msg);
+        return;
+      }
+
+      if (!data.valid || data.status === "rejected") {
+        const msg = data.message || "Gambar bukan bukti transfer yang valid.";
+        setFiles(prev => ({ ...prev, fileBukti: null }));
+        void savePPDBDraftFile("fileBukti", null);
+        setReceiptCheck({ status: "rejected", message: msg });
+        toast.error(msg);
+        return;
+      }
+
+      const resolvedStatus = data.status || "review";
+      setFiles(prev => ({ ...prev, fileBukti: preparedFile }));
+      void savePPDBDraftFile("fileBukti", preparedFile);
+      setReceiptCheck({
+        status: resolvedStatus,
+        message: data.message || null,
+        bank: data.bank,
+        nominal: data.nominal,
+      });
+      if (resolvedStatus === "matched") {
+        toast.success(data.message || "Bukti transfer cocok (OCR).");
+      } else {
+        toast.info(data.message || "Bukti transfer diterima untuk dicek admin.");
+      }
+    } catch {
+      setFiles(prev => ({ ...prev, fileBukti: preparedFile }));
+      void savePPDBDraftFile("fileBukti", preparedFile);
+      setReceiptCheck({
+        status: "pending",
+        message:
+          "Tidak dapat memeriksa otomatis saat ini. Bukti tetap dapat dikirim untuk diperiksa saat submit.",
+      });
     }
   };
 
@@ -163,7 +426,10 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
       fileFoto: null,
       fileBukti: null,
     });
+    setReceiptCheck({ status: "idle", message: null });
+    setFormError(null);
     setStep(0);
+    void clearPPDBDraft();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     toast.info("Formulir telah dikosongkan");
   };
@@ -171,6 +437,16 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
   const handleSubmit = async (e?: React.FormEvent | React.MouseEvent) => {
     if (e) e.preventDefault();
     setFormError(null);
+
+    if (!formData.namaPengirim.trim()) {
+      toast.error("Nama Rekening Pengirim wajib diisi.");
+      return;
+    }
+
+    if (!files.fileBukti) {
+      toast.error("Bukti transfer wajib diunggah sebelum menyelesaikan pendaftaran.");
+      return;
+    }
 
     if (!formData.pernyataanCorrect) {
       toast.error("Anda harus menyetujui pernyataan kebenaran data.");
@@ -201,6 +477,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
 
       if (response.ok) {
         const data = await response.json();
+        await clearPPDBDraft();
         toast.success("Pendaftaran Berhasil Terkirim!");
         router.push(`/pendaftaran/sukses?code=${data.kodePendaftaran}`);
       } else {
@@ -842,10 +1119,31 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
 
                 <div className="space-y-3">
                   <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Bukti Transfer (Screenshot/Foto) <span className="text-destructive">*</span></Label>
-                  <div className={`relative border border-dashed rounded-xl p-6 transition-all flex flex-col items-center justify-center text-center ${files.fileBukti ? 'border-primary bg-primary/5' : 'border-slate-100'}`}>
-                    <input type="file" onChange={e => handleFileChange("fileBukti", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*" />
+                  <div className={`relative border border-dashed rounded-xl p-6 transition-all flex flex-col items-center justify-center text-center ${
+                    receiptCheck.status === "rejected" || receiptCheck.status === "rate_limited"
+                      ? "border-destructive bg-destructive/5"
+                      : files.fileBukti
+                      ? "border-primary bg-primary/5"
+                      : "border-slate-100"
+                  }`}>
+                    <input
+                      type="file"
+                      onChange={e => {
+                        const selected = e.target.files?.[0] || null;
+                        e.target.value = "";
+                        handleFileChange("fileBukti", selected);
+                      }}
+                      className="absolute inset-0 opacity-0 cursor-pointer z-10"
+                      accept="image/jpeg,image/jpg,image/png,image/webp"
+                    />
 
-                    {files.fileBukti ? (
+                    {receiptCheck.status === "checking" ? (
+                      <>
+                        <Loader2 className="w-7 h-7 text-primary animate-spin mb-1.5" />
+                        <p className="font-semibold text-primary text-[11px]">Memeriksa Bukti Transfer...</p>
+                        <p className="text-[9px] text-slate-400 mt-0.5">Membaca teks struk dengan OCR</p>
+                      </>
+                    ) : files.fileBukti ? (
                       <>
                         <CheckCircle2 className="w-7 h-7 text-primary mb-1.5" />
                         <p className="font-semibold text-primary text-[11px] truncate max-w-45">{files.fileBukti.name}</p>
@@ -857,10 +1155,73 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                           <UploadCloud className="w-5 h-5" />
                         </div>
                         <p className="font-semibold text-slate-500 text-[11px]">Unggah Bukti Transfer</p>
-                        <p className="text-[8.5px] text-slate-300 mt-0.5 uppercase tracking-wide">MAX 3MB (JPG/PNG)</p>
+                        <p className="text-[8.5px] text-slate-300 mt-0.5 uppercase tracking-wide">MAX 5MB (JPG/PNG/WEBP)</p>
                       </>
                     )}
                   </div>
+
+                  {receiptCheck.status === "checking" && (
+                    <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs flex items-center gap-2.5">
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0 text-primary" />
+                      <span>{receiptCheck.message}</span>
+                    </div>
+                  )}
+
+                  {receiptCheck.status === "matched" && (
+                    <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs space-y-1">
+                      <p className="font-bold flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        Cocok (OCR)
+                      </p>
+                      <p className="leading-relaxed">{receiptCheck.message}</p>
+                      {(receiptCheck.bank || receiptCheck.nominal) && (
+                        <p className="text-[11px] font-semibold text-emerald-700 pt-0.5">
+                          {receiptCheck.bank ? `Bank: ${receiptCheck.bank}` : ""}
+                          {receiptCheck.bank && receiptCheck.nominal ? " • " : ""}
+                          {receiptCheck.nominal
+                            ? `Nominal: Rp ${Number(receiptCheck.nominal).toLocaleString("id-ID")}`
+                            : ""}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {receiptCheck.status === "review" && (
+                    <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs space-y-1">
+                      <p className="font-bold flex items-center gap-1.5">
+                        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                        Perlu Cek Manual (Tetap Bisa Daftar)
+                      </p>
+                      <p className="leading-relaxed">{receiptCheck.message}</p>
+                    </div>
+                  )}
+
+                  {receiptCheck.status === "rejected" && (
+                    <div className="p-3.5 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-xs space-y-1">
+                      <p className="font-bold flex items-center gap-1.5">
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        Bukti Transfer Ditolak
+                      </p>
+                      <p className="leading-relaxed">{receiptCheck.message}</p>
+                    </div>
+                  )}
+
+                  {receiptCheck.status === "rate_limited" && (
+                    <div className="p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs space-y-1">
+                      <p className="font-bold flex items-center gap-1.5">
+                        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                        Batas Pengecekan Tercapai
+                      </p>
+                      <p className="leading-relaxed">{receiptCheck.message}</p>
+                    </div>
+                  )}
+
+                  {receiptCheck.status === "pending" && receiptCheck.message && (
+                    <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 text-slate-400" />
+                      <span>{receiptCheck.message}</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -872,8 +1233,8 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                     onCheckedChange={(checked) => handleInputChange("pernyataanCorrect", !!checked)}
                     className="mt-0.5 w-5 h-5 rounded border-primary text-primary"
                   />
-                  <Label htmlFor="pernyataan" className="text-[12px] text-slate-600 leading-relaxed cursor-pointer font-normal">
-                    Saya menyatakan bahwa seluruh data yang diisi adalah **benar dan valid**
+                  <Label htmlFor="pernyataan" className="block text-[12px] text-slate-600 leading-relaxed cursor-pointer font-normal">
+                    Saya menyatakan bahwa seluruh data yang diisi adalah <strong className="font-semibold text-slate-800">benar dan valid</strong>
                   </Label>
                 </div>
               </div>
@@ -897,10 +1258,22 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                 <Button
                   type="button"
                   onClick={handleSubmit}
-                  disabled={isSubmitting || !formData.pernyataanCorrect}
-                  className="w-full md:w-auto px-10 bg-primary hover:bg-[#133d24] text-white font-bold h-12 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
+                  disabled={
+                    isSubmitting ||
+                    receiptCheck.status === "checking" ||
+                    receiptCheck.status === "rejected" ||
+                    receiptCheck.status === "rate_limited" ||
+                    !formData.pernyataanCorrect ||
+                    !formData.namaPengirim.trim() ||
+                    !files.fileBukti
+                  }
+                  className="w-full md:w-auto px-10 bg-primary hover:bg-[#133d24] text-white font-bold h-12 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
                 >
-                  {isSubmitting ? "Mengirim..." : <>Daftar Sekarang <CheckCircle2 className="w-4 h-4 ml-1" /></>}
+                  {receiptCheck.status === "checking"
+                    ? "Memeriksa Bukti..."
+                    : isSubmitting
+                    ? "Mengirim..."
+                    : <>Daftar Sekarang <CheckCircle2 className="w-4 h-4 ml-1" /></>}
                 </Button>
               </div>
             </div>

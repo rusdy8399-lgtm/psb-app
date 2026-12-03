@@ -49,8 +49,18 @@ interface PendaftarDetailProps {
     pasFotoUrl?: string | null;
     buktiBayarUrl?: string | null;
     buktiPembayaranUrl?: string | null;
+    buktiR2Key?: string | null;
+    buktiMimeType?: string | null;
+    buktiFileSize?: number | null;
     namaPengirim?: string | null;
     tanggalTransfer?: string | null;
+    ocrRawText?: string | null;
+    ocrNominal?: string | null;
+    ocrBank?: string | null;
+    ocrPengirim?: string | null;
+    ocrTanggal?: string | null;
+    ocrStatus?: string | null;
+    paymentStatus?: string | null;
   } | null | undefined;
   settings?: {
     heroBadge?: string | null;
@@ -130,6 +140,30 @@ export function PendaftarDetailClient({ pendaftar, ortu, berkas, settings }: Pen
           return 'Pendaftaran berhasil dihapus!';
         },
         error: (err: unknown) => (err instanceof Error ? err.message : undefined) || 'Gagal menghapus data.',
+      }
+    );
+  };
+
+  const handleApprovePayment = async () => {
+    toast.promise(
+      (async () => {
+        const response = await fetch(`/api/admin/pendaftar/${pendaftar.id}/verify`, {
+          method: "POST",
+        });
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || "Gagal menyetujui pembayaran");
+        }
+        return response;
+      })(),
+      {
+        loading: "Menyetujui pembayaran...",
+        success: () => {
+          router.refresh();
+          return "Pembayaran berhasil disetujui!";
+        },
+        error: (err: unknown) =>
+          (err instanceof Error ? err.message : undefined) || "Gagal menyetujui pembayaran.",
       }
     );
   };
@@ -309,9 +343,111 @@ export function PendaftarDetailClient({ pendaftar, ortu, berkas, settings }: Pen
             <CardContent className="p-5 space-y-5">
               {berkas ? (
                 <>
-                  <div className="grid grid-cols-1 gap-4">
-                     {renderDataField("Pengirim", berkas.namaPengirim)}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100">
+                    <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                      Status Pembayaran
+                    </span>
+                    {berkas.paymentStatus === "approved" ? (
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Disetujui Admin
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                        Pending (Menunggu Persetujuan)
+                      </span>
+                    )}
                   </div>
+
+                  <div className="grid grid-cols-1 gap-4">
+                    {renderDataField("Pengirim (Input Form)", berkas.namaPengirim)}
+                  </div>
+
+                  {/* Hasil Pembacaan OCR */}
+                  <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+                        Hasil Pembacaan OCR (Cloud Vision)
+                      </span>
+                      {berkas.ocrStatus === "matched" ? (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                          Cocok (OCR)
+                        </span>
+                      ) : berkas.ocrStatus === "review" ? (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                          Perlu Cek Manual
+                        </span>
+                      ) : berkas.ocrStatus === "failed" ? (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                          Gagal Baca
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                          Belum Diproses
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div>
+                        <p className="text-[10px] text-gray-400 uppercase">Bank / E-Wallet</p>
+                        <p className="font-semibold text-gray-800">{berkas.ocrBank || "-"}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-gray-400 uppercase">Nominal Terbaca</p>
+                        <p className="font-semibold text-gray-800">
+                          {berkas.ocrNominal
+                            ? `Rp ${Number(berkas.ocrNominal).toLocaleString("id-ID")}`
+                            : "-"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-gray-400 uppercase">Tanggal Terbaca</p>
+                        <p className="font-semibold text-gray-800">{berkas.ocrTanggal || "-"}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-gray-400 uppercase">Pengirim Terbaca</p>
+                        <p className="font-semibold text-gray-800">{berkas.ocrPengirim || "-"}</p>
+                      </div>
+                    </div>
+
+                    {berkas.ocrStatus === "review" && (
+                      <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
+                        Sebagian teks struk buram atau nominal/rekening tujuan tidak cocok penuh. Periksa gambar bukti transfer secara manual sebelum menyetujui pembayaran.
+                      </p>
+                    )}
+
+                    {berkas.buktiR2Key && (
+                      <div className="pt-2 border-t border-indigo-100/80 text-[10px] text-slate-500 flex flex-wrap justify-between gap-2">
+                        <span className="truncate max-w-60 font-mono" title={berkas.buktiR2Key}>
+                          R2 Key: {berkas.buktiR2Key}
+                        </span>
+                        {berkas.buktiFileSize ? (
+                          <span>{Math.round(berkas.buktiFileSize / 1024)} KB</span>
+                        ) : null}
+                      </div>
+                    )}
+
+                    {berkas.ocrRawText && (
+                      <details className="pt-1">
+                        <summary className="text-[11px] font-semibold text-indigo-700 cursor-pointer hover:underline">
+                          Lihat Teks Mentah OCR
+                        </summary>
+                        <pre className="mt-2 p-2.5 rounded-lg bg-white border border-indigo-100 text-[10px] text-slate-600 whitespace-pre-wrap max-h-40 overflow-y-auto font-mono">
+                          {berkas.ocrRawText}
+                        </pre>
+                      </details>
+                    )}
+                  </div>
+
+                  {berkas.paymentStatus !== "approved" && (
+                    <Button
+                      type="button"
+                      onClick={handleApprovePayment}
+                      className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs"
+                    >
+                      Setujui Pembayaran
+                    </Button>
+                  )}
                   <div className="relative group rounded-xl overflow-hidden border border-gray-100 aspect-video bg-gray-50 flex items-center justify-center">
                     {(berkas.buktiPembayaranUrl ?? berkas.buktiBayarUrl) ? (
                       <div className="w-full h-full relative">

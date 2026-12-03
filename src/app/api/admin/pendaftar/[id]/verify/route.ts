@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { pendaftar } from "@/lib/db/schema";
+import { pendaftar, berkasDokumen } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
@@ -8,7 +9,7 @@ import { headers } from "next/headers";
 export const dynamic = "force-dynamic";
 
 export async function POST(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -21,12 +22,23 @@ export async function POST(
     }
 
     const { id } = await params;
-    
-    await db.update(pendaftar)
-      .set({ status: "Terkonfirmasi" })
-      .where(eq(pendaftar.id, id));
-      
-    return NextResponse.json({ success: true, message: "Pendaftar berhasil dikonfirmasi" });
+
+    await db.transaction(async (tx) => {
+      await tx
+        .update(pendaftar)
+        .set({ status: "Terkonfirmasi", confirmedAt: new Date() })
+        .where(eq(pendaftar.id, id));
+
+      await tx
+        .update(berkasDokumen)
+        .set({ paymentStatus: "approved" })
+        .where(eq(berkasDokumen.pendaftarId, id));
+    });
+
+    revalidatePath("/dashboard/pendaftar");
+    revalidatePath(`/dashboard/pendaftar/${id}`);
+
+    return NextResponse.json({ success: true, message: "Pembayaran berhasil disetujui" });
   } catch {
     return NextResponse.json({ error: "Gagal memproses verifikasi" }, { status: 500 });
   }

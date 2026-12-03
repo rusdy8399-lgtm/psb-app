@@ -47,3 +47,4 @@ local.db
 *.sqlite3
  
 scratch/
+.env*
