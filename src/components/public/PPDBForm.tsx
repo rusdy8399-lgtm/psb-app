@@ -6,10 +6,12 @@ import Link from "next/link";
 import {
   CreditCard, UploadCloud, CheckCircle2, AlertCircle,
   User, Users, FolderOpen, ShieldCheck, ChevronRight, ChevronLeft,
-  Camera, Wallet, Check, Coins, BookOpen, ExternalLink, ArrowRight, Loader2
+  Camera, Wallet, Check, Coins, BookOpen, ExternalLink, ArrowRight, Loader2,
+  Trophy, Plus, Trash2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,10 +22,48 @@ import {
   clearPPDBDraft,
   loadPPDBDraft,
   loadPPDBDraftFiles,
+  PrestasiItem,
   savePPDBDraft,
   savePPDBDraftFile,
 } from "@/lib/client-draft";
 import { getLembagaBySlug } from "@/lib/lembaga-data";
+
+const PENDIDIKAN_OPTIONS = [
+  "SD / Sederajat",
+  "SMP / MTs / Sederajat",
+  "SMA / SMK / MA / Sederajat",
+  "D1 / D2 / D3",
+  "S1 / D4",
+  "S2",
+  "S3",
+  "Tidak Sekolah / Lainnya",
+];
+
+const PENGHASILAN_ORTU_OPTIONS = [
+  { value: "< 1 Juta", label: "Kurang dari Rp 1.000.000" },
+  { value: "1-2 Juta", label: "Rp 1.000.000 – Rp 2.000.000" },
+  { value: "2-3 Juta", label: "Rp 2.000.000 – Rp 3.000.000" },
+  { value: "3-5 Juta", label: "Rp 3.000.000 – Rp 5.000.000" },
+  { value: "> 5 Juta", label: "Di atas Rp 5.000.000" },
+];
+
+const HOBI_OPTIONS = [
+  "Membaca",
+  "Menulis",
+  "Berkebun",
+  "Main Musik",
+  "Beladiri",
+  "Olahraga",
+  "Lainnya",
+];
+
+const createDefaultPrestasi = (): PrestasiItem[] => [
+  { namaPrestasi: "", tahun: "" },
+  { namaPrestasi: "", tahun: "" },
+];
+
+const isValidPhone = (value: string) =>
+  /^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(value.replace(/[\s-]/g, ""));
 
 interface PPDBFormProps {
   settings: {
@@ -62,18 +102,34 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
     nik: "",
     nisn: "",
     noKk: "",
+    anakKe: "",
+    jumlahSaudara: "",
     asalSekolah: "",
 
     namaAyah: "",
     pekerjaanAyah: "",
+    pendidikanAyah: "",
+    noHpAyah: "",
     penghasilanAyah: "",
     namaIbu: "",
     pekerjaanIbu: "",
+    pendidikanIbu: "",
+    noHpIbu: "",
     noHpWali: "",
+    alamatOrtu: "",
 
+    hobiLainnya: "",
     namaPengirim: "",
     pernyataanCorrect: false,
   });
+
+  const [selectedHobi, setSelectedHobi] = useState<string[]>([]);
+  const [prestasiList, setPrestasiList] = useState<PrestasiItem[]>(createDefaultPrestasi);
+
+  const isMtsOrMa = formData.jenjang === "MTs" || formData.jenjang === "MA";
+  const docStep = isMtsOrMa ? 4 : 3;
+  const payStep = isMtsOrMa ? 5 : 4;
+  const totalSteps = isMtsOrMa ? 5 : 4;
 
   // File State
   const [files, setFiles] = useState<{ [key: string]: File | null }>({
@@ -148,6 +204,14 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
             typeof savedDraft.formData.asalSekolah === "string"
               ? savedDraft.formData.asalSekolah
               : prev.asalSekolah,
+          anakKe:
+            typeof savedDraft.formData.anakKe === "string"
+              ? savedDraft.formData.anakKe
+              : prev.anakKe,
+          jumlahSaudara:
+            typeof savedDraft.formData.jumlahSaudara === "string"
+              ? savedDraft.formData.jumlahSaudara
+              : prev.jumlahSaudara,
           namaAyah:
             typeof savedDraft.formData.namaAyah === "string"
               ? savedDraft.formData.namaAyah
@@ -156,6 +220,14 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
             typeof savedDraft.formData.pekerjaanAyah === "string"
               ? savedDraft.formData.pekerjaanAyah
               : prev.pekerjaanAyah,
+          pendidikanAyah:
+            typeof savedDraft.formData.pendidikanAyah === "string"
+              ? savedDraft.formData.pendidikanAyah
+              : prev.pendidikanAyah,
+          noHpAyah:
+            typeof savedDraft.formData.noHpAyah === "string"
+              ? savedDraft.formData.noHpAyah
+              : prev.noHpAyah,
           penghasilanAyah:
             typeof savedDraft.formData.penghasilanAyah === "string"
               ? savedDraft.formData.penghasilanAyah
@@ -168,10 +240,26 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
             typeof savedDraft.formData.pekerjaanIbu === "string"
               ? savedDraft.formData.pekerjaanIbu
               : prev.pekerjaanIbu,
+          pendidikanIbu:
+            typeof savedDraft.formData.pendidikanIbu === "string"
+              ? savedDraft.formData.pendidikanIbu
+              : prev.pendidikanIbu,
+          noHpIbu:
+            typeof savedDraft.formData.noHpIbu === "string"
+              ? savedDraft.formData.noHpIbu
+              : prev.noHpIbu,
           noHpWali:
             typeof savedDraft.formData.noHpWali === "string"
               ? savedDraft.formData.noHpWali
               : prev.noHpWali,
+          alamatOrtu:
+            typeof savedDraft.formData.alamatOrtu === "string"
+              ? savedDraft.formData.alamatOrtu
+              : prev.alamatOrtu,
+          hobiLainnya:
+            typeof savedDraft.formData.hobiLainnya === "string"
+              ? savedDraft.formData.hobiLainnya
+              : prev.hobiLainnya,
           namaPengirim:
             typeof savedDraft.formData.namaPengirim === "string"
               ? savedDraft.formData.namaPengirim
@@ -182,7 +270,22 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
               : prev.pernyataanCorrect,
         }));
 
-        let nextStep = Math.max(0, Math.min(4, Math.trunc(savedDraft.step)));
+        if (Array.isArray(savedDraft.hobi)) {
+          setSelectedHobi(savedDraft.hobi.filter((h): h is string => typeof h === "string"));
+        }
+
+        if (Array.isArray(savedDraft.prestasi) && savedDraft.prestasi.length > 0) {
+          setPrestasiList(
+            savedDraft.prestasi.map((item) => ({
+              namaPrestasi: typeof item?.namaPrestasi === "string" ? item.namaPrestasi : "",
+              tahun: typeof item?.tahun === "string" ? item.tahun : "",
+            }))
+          );
+        }
+
+        const mergedIsMtsOrMa = mergedJenjang === "MTs" || mergedJenjang === "MA";
+        const maxStep = mergedIsMtsOrMa ? 5 : 4;
+        let nextStep = Math.max(0, Math.min(maxStep, Math.trunc(savedDraft.step)));
         if (initialJenjang && nextStep === 0) {
           nextStep = 1;
         }
@@ -221,25 +324,50 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
     if (!isDraftHydratedRef.current) return;
     const settledReceiptCheck =
       receiptCheck.status === "matched" ||
-      receiptCheck.status === "review" ||
-      receiptCheck.status === "pending"
+        receiptCheck.status === "review" ||
+        receiptCheck.status === "pending"
         ? {
-            status: receiptCheck.status,
-            message: receiptCheck.message,
-            bank: receiptCheck.bank,
-            nominal: receiptCheck.nominal,
-          }
+          status: receiptCheck.status,
+          message: receiptCheck.message,
+          bank: receiptCheck.bank,
+          nominal: receiptCheck.nominal,
+        }
         : { status: "idle" as const, message: null };
 
     savePPDBDraft({
       step,
       formData,
+      hobi: selectedHobi,
+      prestasi: prestasiList,
       receiptCheck: settledReceiptCheck,
     });
-  }, [step, formData, receiptCheck]);
+  }, [step, formData, selectedHobi, prestasiList, receiptCheck]);
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const toggleHobi = (hobi: string, checked: boolean) => {
+    setSelectedHobi((prev) => {
+      if (checked) {
+        return prev.includes(hobi) ? prev : [...prev, hobi];
+      }
+      return prev.filter((item) => item !== hobi);
+    });
+  };
+
+  const updatePrestasi = (index: number, field: keyof PrestasiItem, value: string) => {
+    setPrestasiList((prev) =>
+      prev.map((item, idx) => (idx === index ? { ...item, [field]: value } : item))
+    );
+  };
+
+  const addPrestasiRow = () => {
+    setPrestasiList((prev) => [...prev, { namaPrestasi: "", tahun: "" }]);
+  };
+
+  const removePrestasiRow = (index: number) => {
+    setPrestasiList((prev) => (prev.length <= 1 ? prev : prev.filter((_, idx) => idx !== index)));
   };
 
   const handleFileChange = async (field: string, file: File | null) => {
@@ -354,13 +482,63 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
 
   const validateStep = () => {
     if (step === 0 && !formData.jenjang) return "Pilih jenjang pendidikan";
+
+    if (isMtsOrMa) {
+      if (step === 1) {
+        if (!formData.namaLengkap.trim()) return "Nama Lengkap wajib diisi";
+        if (!formData.jenisKelamin) return "Pilih jenis kelamin";
+        if (!formData.tempatLahir.trim() || !formData.tanggalLahir) return "Tempat & Tanggal Lahir wajib diisi";
+        if (!formData.nisn.trim()) return "NISN wajib diisi";
+        if (!formData.nik.trim()) return "NIK wajib diisi";
+        if (formData.anakKe === "" || Number(formData.anakKe) < 1) return "Anak Ke- wajib diisi (minimal 1)";
+        if (formData.jumlahSaudara === "" || Number(formData.jumlahSaudara) < 0) return "Jumlah Saudara wajib diisi";
+        if (!formData.asalSekolah.trim()) return "Asal Sekolah wajib diisi";
+      }
+      if (step === 2) {
+        if (!formData.namaAyah.trim()) return "Nama Lengkap Ayah wajib diisi";
+        if (!formData.pekerjaanAyah.trim()) return "Pekerjaan Ayah wajib diisi";
+        if (!formData.pendidikanAyah) return "Pendidikan Terakhir Ayah wajib dipilih";
+        if (!formData.namaIbu.trim()) return "Nama Lengkap Ibu wajib diisi";
+        if (!formData.pekerjaanIbu.trim()) return "Pekerjaan Ibu wajib diisi";
+        if (!formData.pendidikanIbu) return "Pendidikan Terakhir Ibu wajib dipilih";
+
+        const hpAyah = formData.noHpAyah.trim();
+        const hpIbu = formData.noHpIbu.trim();
+        const hasValidAyah = Boolean(hpAyah && hpAyah !== "-" && isValidPhone(hpAyah));
+        const hasValidIbu = Boolean(hpIbu && hpIbu !== "-" && isValidPhone(hpIbu));
+        if (hpAyah && hpAyah !== "-" && !isValidPhone(hpAyah)) {
+          return "Format No. Handphone Ayah tidak valid (contoh: 08xxxxxxxxxx)";
+        }
+        if (hpIbu && hpIbu !== "-" && !isValidPhone(hpIbu)) {
+          return "Format No. Handphone Ibu tidak valid (contoh: 08xxxxxxxxxx)";
+        }
+        if (!hasValidAyah && !hasValidIbu) {
+          return "Minimal salah satu No. Handphone Ayah atau Ibu wajib diisi aktif";
+        }
+        if (!formData.alamatOrtu.trim()) return "Alamat Orang Tua wajib diisi";
+        if (!formData.penghasilanAyah) return "Penghasilan Orang Tua wajib dipilih";
+      }
+      if (step === 3) {
+        if (selectedHobi.includes("Lainnya") && !formData.hobiLainnya.trim()) {
+          return "Silakan tuliskan hobi lainnya";
+        }
+        for (const item of prestasiList) {
+          if (item.tahun.trim() && !item.namaPrestasi.trim()) {
+            return "Lengkapi Nama Prestasi jika mengisi Tahun";
+          }
+        }
+      }
+      if (step === payStep) {
+        if (!formData.namaPengirim.trim()) return "Nama Pengirim wajib diisi";
+        if (!files.fileBukti) return "Unggah Bukti Transfer";
+      }
+      return null;
+    }
+
     if (step === 1) {
-      const needsSchoolInfo = formData.jenjang === "MTs" || formData.jenjang === "MA";
       if (!formData.namaLengkap) return "Nama Lengkap wajib diisi";
       if (!formData.tempatLahir || !formData.tanggalLahir) return "Tempat & Tanggal Lahir wajib diisi";
       if (!formData.jenisKelamin) return "Pilih jenis kelamin";
-      if (needsSchoolInfo && !formData.nisn) return "NISN wajib diisi";
-      if (needsSchoolInfo && !formData.asalSekolah) return "Asal Sekolah wajib diisi";
       if (!formData.alamat) return "Alamat wajib diisi";
     }
     if (step === 2) {
@@ -369,13 +547,12 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
       if (!formData.penghasilanAyah) return "Penghasilan Ayah wajib diisi";
       if (!formData.namaIbu) return "Nama Ibu wajib diisi";
       if (!formData.noHpWali) return "Nomor HP/WA Wali wajib diisi";
-      // Basic WA validation
-      if (!/^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(formData.noHpWali)) return "Format nomor WhatsApp tidak valid";
+      if (!isValidPhone(formData.noHpWali)) return "Format nomor WhatsApp tidak valid";
     }
-    if (step === 3) {
-      // Document files are now optional for faster registration
+    if (step === docStep) {
+      // Document files are optional
     }
-    if (step === 4) {
+    if (step === payStep) {
       if (!formData.namaPengirim) return "Nama Pengirim wajib diisi";
       if (!files.fileBukti) return "Unggah Bukti Transfer";
     }
@@ -409,16 +586,26 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
       nik: "",
       nisn: "",
       noKk: "",
+      anakKe: "",
+      jumlahSaudara: "",
       asalSekolah: "",
       namaAyah: "",
       pekerjaanAyah: "",
+      pendidikanAyah: "",
+      noHpAyah: "",
       penghasilanAyah: "",
       namaIbu: "",
       pekerjaanIbu: "",
+      pendidikanIbu: "",
+      noHpIbu: "",
       noHpWali: "",
+      alamatOrtu: "",
+      hobiLainnya: "",
       namaPengirim: "",
       pernyataanCorrect: false,
     });
+    setSelectedHobi([]);
+    setPrestasiList(createDefaultPrestasi());
     setFiles({
       fileKK: null,
       fileAkta: null,
@@ -460,6 +647,35 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
     Object.entries(formData).forEach(([key, value]) => {
       submissionData.append(key, value.toString());
     });
+
+    if (isMtsOrMa) {
+      const resolvedAddress = formData.alamat.trim() || formData.alamatOrtu.trim();
+      const hpAyah = formData.noHpAyah.trim();
+      const hpIbu = formData.noHpIbu.trim();
+      const resolvedWa =
+        hpAyah && hpAyah !== "-" && isValidPhone(hpAyah) ? hpAyah : hpIbu;
+
+      submissionData.set("alamat", resolvedAddress);
+      submissionData.set("alamatOrtu", formData.alamatOrtu.trim() || resolvedAddress);
+      submissionData.set("noHpWali", resolvedWa);
+
+      const finalHobi = selectedHobi.map((h) => {
+        if (h === "Lainnya") {
+          const custom = formData.hobiLainnya.trim();
+          return custom ? `Lainnya: ${custom}` : "Lainnya";
+        }
+        return h;
+      });
+      const finalPrestasi = prestasiList
+        .map((p) => ({
+          namaPrestasi: p.namaPrestasi.trim(),
+          tahun: p.tahun.trim(),
+        }))
+        .filter((p) => p.namaPrestasi !== "" || p.tahun !== "");
+
+      submissionData.append("hobiJson", JSON.stringify(finalHobi));
+      submissionData.append("prestasiJson", JSON.stringify(finalPrestasi));
+    }
 
     // Append all files
     Object.entries(files).forEach(([key, file]) => {
@@ -676,17 +892,29 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
       <div className="container mx-auto px-4 max-w-4xl -mt-6 relative z-20">
         {/* Progress Tracker */}
         {step > 0 && (
-          <div className="mb-8 bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between relative max-w-xl mx-auto">
+          <div className="mb-8 bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between relative max-w-2xl mx-auto">
             <div className="absolute top-9 left-8 right-8 h-0.5 bg-slate-100" />
             <div
               className="absolute top-9 left-8 h-0.5 bg-primary transition-all duration-1000"
-              style={{ width: `calc(${(step - 1) * 33.33}% - 16px)` }}
+              style={{ width: `calc(${((step - 1) / (totalSteps - 1)) * 100}% - 16px)` }}
             />
 
-            {renderStepIcon(1, User, "Santri")}
-            {renderStepIcon(2, Users, "Orang Tua")}
-            {renderStepIcon(3, FolderOpen, "Dokumen")}
-            {renderStepIcon(4, ShieldCheck, "Selesai")}
+            {isMtsOrMa ? (
+              <>
+                {renderStepIcon(1, User, "Data Santri")}
+                {renderStepIcon(2, Users, "Data Wali")}
+                {renderStepIcon(3, Trophy, "Minat")}
+                {renderStepIcon(4, FolderOpen, "Dokumen")}
+                {renderStepIcon(5, ShieldCheck, "Pembayaran")}
+              </>
+            ) : (
+              <>
+                {renderStepIcon(1, User, "Santri")}
+                {renderStepIcon(2, Users, "Orang Tua")}
+                {renderStepIcon(3, FolderOpen, "Dokumen")}
+                {renderStepIcon(4, ShieldCheck, "Selesai")}
+              </>
+            )}
           </div>
         )}
 
@@ -828,80 +1056,211 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
               <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
                 <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><User className="w-3.5 h-3.5" /></span>
-                Bagian A: Data Calon Santri
+                {isMtsOrMa ? "1. Data Diri Santri" : "Bagian A: Data Calon Santri"}
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Lengkap <span className="text-destructive">*</span></Label>
-                  <Input value={formData.namaLengkap} onChange={e => handleInputChange("namaLengkap", e.target.value)} placeholder="Contoh: Akhmad Maulana" required className="h-10 rounded-lg focus:ring-primary shadow-sm text-sm font-normal" />
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {isMtsOrMa ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  <div className="md:col-span-2 space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Lengkap <span className="text-destructive">*</span></Label>
+                    <Input
+                      type="text"
+                      value={formData.namaLengkap}
+                      onChange={e => handleInputChange("namaLengkap", e.target.value)}
+                      placeholder="Contoh: Akhmad Maulana"
+                      required
+                      className="h-10 rounded-lg focus:ring-primary shadow-sm text-sm font-normal"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2 space-y-2">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Jenis Kelamin <span className="text-destructive">*</span></Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      {["Laki-laki", "Perempuan"].map((gender) => {
+                        const checked = formData.jenisKelamin === gender;
+                        return (
+                          <label
+                            key={gender}
+                            className={`flex items-center gap-2.5 h-10 px-3.5 rounded-lg border cursor-pointer transition-all text-sm ${checked
+                                ? "border-primary bg-primary/5 text-primary font-semibold"
+                                : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                              }`}
+                          >
+                            <input
+                              type="radio"
+                              name="jenisKelamin"
+                              value={gender}
+                              checked={checked}
+                              onChange={() => handleInputChange("jenisKelamin", gender)}
+                              className="h-4 w-4 accent-[#1A4D2E] cursor-pointer"
+                            />
+                            <span>{gender}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   <div className="space-y-1.5">
                     <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tempat Lahir <span className="text-destructive">*</span></Label>
-                    <Input value={formData.tempatLahir} onChange={e => handleInputChange("tempatLahir", e.target.value)} required className="h-10 rounded-lg text-sm font-normal" />
+                    <Input
+                      type="text"
+                      value={formData.tempatLahir}
+                      onChange={e => handleInputChange("tempatLahir", e.target.value)}
+                      placeholder="Contoh: Tabanan"
+                      required
+                      className="h-10 rounded-lg text-sm font-normal"
+                    />
                   </div>
+
                   <div className="space-y-1.5">
-                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tgl Lahir <span className="text-destructive">*</span></Label>
-                    <Input type="date" value={formData.tanggalLahir} onChange={e => handleInputChange("tanggalLahir", e.target.value)} required className="h-10 rounded-lg text-sm font-normal" />
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tanggal Lahir <span className="text-destructive">*</span></Label>
+                    <Input
+                      type="date"
+                      value={formData.tanggalLahir}
+                      onChange={e => handleInputChange("tanggalLahir", e.target.value)}
+                      required
+                      className="h-10 rounded-lg text-sm font-normal"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">NISN <span className="text-destructive">*</span></Label>
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      value={formData.nisn}
+                      onChange={e => handleInputChange("nisn", e.target.value)}
+                      placeholder="Contoh: 0012345678"
+                      required
+                      className="h-10 rounded-lg text-sm font-normal"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">NIK <span className="text-destructive">*</span></Label>
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      value={formData.nik}
+                      onChange={e => handleInputChange("nik", e.target.value)}
+                      placeholder="16 digit NIK sesuai KK"
+                      required
+                      className="h-10 rounded-lg text-sm font-normal"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Anak Ke- <span className="text-destructive">*</span></Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={formData.anakKe}
+                      onChange={e => handleInputChange("anakKe", e.target.value)}
+                      placeholder="Contoh: 1"
+                      required
+                      className="h-10 rounded-lg text-sm font-normal"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Jumlah Saudara <span className="text-destructive">*</span></Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={formData.jumlahSaudara}
+                      onChange={e => handleInputChange("jumlahSaudara", e.target.value)}
+                      placeholder="Contoh: 2"
+                      required
+                      className="h-10 rounded-lg text-sm font-normal"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2 space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Asal Sekolah <span className="text-destructive">*</span></Label>
+                    <Input
+                      type="text"
+                      value={formData.asalSekolah}
+                      onChange={e => handleInputChange("asalSekolah", e.target.value)}
+                      placeholder="Nama sekolah asal sebelumnya"
+                      required
+                      className="h-10 rounded-lg text-sm font-normal"
+                    />
                   </div>
                 </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Lengkap <span className="text-destructive">*</span></Label>
+                    <Input value={formData.namaLengkap} onChange={e => handleInputChange("namaLengkap", e.target.value)} placeholder="Contoh: Akhmad Maulana" required className="h-10 rounded-lg focus:ring-primary shadow-sm text-sm font-normal" />
+                  </div>
 
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Jenis Kelamin <span className="text-destructive">*</span></Label>
-                  <Select required onValueChange={(v) => handleInputChange("jenisKelamin", v || "")} value={formData.jenisKelamin}>
-                    <SelectTrigger className="h-10 rounded-lg text-sm font-normal">
-                      <SelectValue placeholder="Pilih L/P" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Laki-laki">Laki-laki</SelectItem>
-                      <SelectItem value="Perempuan">Perempuan</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tempat Lahir <span className="text-destructive">*</span></Label>
+                      <Input value={formData.tempatLahir} onChange={e => handleInputChange("tempatLahir", e.target.value)} required className="h-10 rounded-lg text-sm font-normal" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Tgl Lahir <span className="text-destructive">*</span></Label>
+                      <Input type="date" value={formData.tanggalLahir} onChange={e => handleInputChange("tanggalLahir", e.target.value)} required className="h-10 rounded-lg text-sm font-normal" />
+                    </div>
+                  </div>
 
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                    NISN {(formData.jenjang === "PAUD" || formData.jenjang === "MI") ? <span className="text-slate-300">(Opsional)</span> : <span className="text-destructive">*</span>}
-                  </Label>
-                  <Input
-                    value={formData.nisn}
-                    onChange={e => handleInputChange("nisn", e.target.value)}
-                    placeholder="10 digit NISN"
-                    required={formData.jenjang !== "PAUD" && formData.jenjang !== "MI"}
-                    className="h-10 rounded-lg text-sm font-normal"
-                  />
-                </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Jenis Kelamin <span className="text-destructive">*</span></Label>
+                    <Select required onValueChange={(v) => handleInputChange("jenisKelamin", v || "")} value={formData.jenisKelamin}>
+                      <SelectTrigger className="h-10 rounded-lg text-sm font-normal">
+                        <SelectValue placeholder="Pilih L/P" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Laki-laki">Laki-laki</SelectItem>
+                        <SelectItem value="Perempuan">Perempuan</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">NIK <span className="text-slate-300">(Opsional)</span></Label>
-                  <Input value={formData.nik} onChange={e => handleInputChange("nik", e.target.value)} placeholder="Sesuai KK" className="h-10 rounded-lg text-sm font-normal" />
-                </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                      NISN <span className="text-slate-300">(Opsional)</span>
+                    </Label>
+                    <Input
+                      type="text"
+                      value={formData.nisn}
+                      onChange={e => handleInputChange("nisn", e.target.value)}
+                      placeholder="10 digit NISN"
+                      className="h-10 rounded-lg text-sm font-normal"
+                    />
+                  </div>
 
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                    Asal Sekolah {(formData.jenjang === "PAUD" || formData.jenjang === "MI") ? <span className="text-slate-300">(Opsional)</span> : <span className="text-destructive">*</span>}
-                  </Label>
-                  <Input
-                    value={formData.asalSekolah}
-                    onChange={e => handleInputChange("asalSekolah", e.target.value)}
-                    placeholder="Nama Sekolah Sebelumnya"
-                    required={formData.jenjang !== "PAUD" && formData.jenjang !== "MI"}
-                    className="h-10 rounded-lg text-sm font-normal"
-                  />
-                </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">NIK <span className="text-slate-300">(Opsional)</span></Label>
+                    <Input type="text" value={formData.nik} onChange={e => handleInputChange("nik", e.target.value)} placeholder="Sesuai KK" className="h-10 rounded-lg text-sm font-normal" />
+                  </div>
 
-                <div className="md:col-span-2 space-y-1.5">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Alamat Lengkap <span className="text-destructive">*</span></Label>
-                  <textarea
-                    required
-                    value={formData.alamat}
-                    onChange={e => handleInputChange("alamat", e.target.value)}
-                    className="flex min-h-17.5 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-normal"
-                    placeholder="Gunakan Alamat di Kartu Keluarga (Jalan, RT/RW, Desa, Kec, Kab)"
-                  ></textarea>
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                      Asal Sekolah <span className="text-slate-300">(Opsional)</span>
+                    </Label>
+                    <Input
+                      value={formData.asalSekolah}
+                      onChange={e => handleInputChange("asalSekolah", e.target.value)}
+                      placeholder="Nama Sekolah Sebelumnya"
+                      className="h-10 rounded-lg text-sm font-normal"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2 space-y-1.5">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Alamat Lengkap <span className="text-destructive">*</span></Label>
+                    <textarea
+                      required
+                      value={formData.alamat}
+                      onChange={e => handleInputChange("alamat", e.target.value)}
+                      className="flex min-h-17.5 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-normal"
+                      placeholder="Gunakan Alamat di Kartu Keluarga (Jalan, RT/RW, Desa, Kec, Kab)"
+                    ></textarea>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="mt-8 flex justify-between items-center pt-5 border-t border-slate-50">
                 <button type="button" onClick={prevStep} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1.5 font-semibold uppercase text-[10px]">
@@ -919,63 +1278,346 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
               <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
                 <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><Users className="w-3.5 h-3.5" /></span>
-                Bagian B: Data Orang Tua / Wali
+                {isMtsOrMa ? "2. Data Wali" : "Bagian B: Data Orang Tua / Wali"}
               </h2>
 
-              <div className="space-y-6">
-                {/* Data Ayah */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
-                  <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
-                    Data Ayah Kandung
-                  </h4>
-                  <div className="space-y-1.5">
-                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Ayah <span className="text-destructive">*</span></Label>
-                    <Input value={formData.namaAyah} onChange={e => handleInputChange("namaAyah", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+              {isMtsOrMa ? (
+                <div className="space-y-6">
+                  {/* A. Data Ayah */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/80 bg-slate-50/40">
+                    <h4 className="md:col-span-2 font-bold text-[11px] text-primary uppercase tracking-wider">
+                      A. Data Ayah
+                    </h4>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Lengkap Ayah <span className="text-destructive">*</span></Label>
+                      <Input
+                        type="text"
+                        value={formData.namaAyah}
+                        onChange={e => handleInputChange("namaAyah", e.target.value)}
+                        placeholder="Nama lengkap sesuai KTP/KK"
+                        required
+                        className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ayah <span className="text-destructive">*</span></Label>
+                      <Input
+                        type="text"
+                        value={formData.pekerjaanAyah}
+                        onChange={e => handleInputChange("pekerjaanAyah", e.target.value)}
+                        placeholder="Contoh: Wiraswasta / Petani / PNS"
+                        required
+                        className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pendidikan Terakhir Ayah <span className="text-destructive">*</span></Label>
+                      <Select required onValueChange={(v) => handleInputChange("pendidikanAyah", v || "")} value={formData.pendidikanAyah}>
+                        <SelectTrigger className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal">
+                          <SelectValue placeholder="Pilih Pendidikan Terakhir" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PENDIDIKAN_OPTIONS.map((opt) => (
+                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">No. Handphone Ayah</Label>
+                      <Input
+                        type="tel"
+                        value={formData.noHpAyah}
+                        onChange={e => handleInputChange("noHpAyah", e.target.value)}
+                        placeholder="08xxxxxxxxxx"
+                        className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal"
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ayah <span className="text-destructive">*</span></Label>
-                    <Input value={formData.pekerjaanAyah} onChange={e => handleInputChange("pekerjaanAyah", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+
+                  {/* B. Data Ibu */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/80 bg-slate-50/40">
+                    <h4 className="md:col-span-2 font-bold text-[11px] text-primary uppercase tracking-wider">
+                      B. Data Ibu
+                    </h4>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Lengkap Ibu <span className="text-destructive">*</span></Label>
+                      <Input
+                        type="text"
+                        value={formData.namaIbu}
+                        onChange={e => handleInputChange("namaIbu", e.target.value)}
+                        placeholder="Nama lengkap sesuai KTP/KK"
+                        required
+                        className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ibu <span className="text-destructive">*</span></Label>
+                      <Input
+                        type="text"
+                        value={formData.pekerjaanIbu}
+                        onChange={e => handleInputChange("pekerjaanIbu", e.target.value)}
+                        placeholder="Contoh: Ibu Rumah Tangga / Guru"
+                        required
+                        className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pendidikan Terakhir Ibu <span className="text-destructive">*</span></Label>
+                      <Select required onValueChange={(v) => handleInputChange("pendidikanIbu", v || "")} value={formData.pendidikanIbu}>
+                        <SelectTrigger className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal">
+                          <SelectValue placeholder="Pilih Pendidikan Terakhir" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PENDIDIKAN_OPTIONS.map((opt) => (
+                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">No. Handphone Ibu</Label>
+                      <Input
+                        type="tel"
+                        value={formData.noHpIbu}
+                        onChange={e => handleInputChange("noHpIbu", e.target.value)}
+                        placeholder="08xxxxxxxxxx"
+                        className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal"
+                      />
+                    </div>
                   </div>
-                  <div className="md:col-span-2 space-y-1.5">
-                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Penghasilan Per Bulan <span className="text-destructive">*</span></Label>
-                    <Select required onValueChange={(v) => handleInputChange("penghasilanAyah", v || "")} value={formData.penghasilanAyah}>
-                      <SelectTrigger className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal">
-                        <SelectValue placeholder="Pilih Penghasilan" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="2-3 Juta">Rp 2 Juta – Rp 3 Juta</SelectItem>
-                        <SelectItem value="3-4 Juta">Rp 3 Juta – Rp 4 Juta</SelectItem>
-                        <SelectItem value="4-5 Juta">Rp 4 Juta – Rp 5 Juta</SelectItem>
-                        <SelectItem value="> 5 Juta">Di atas Rp 5 Juta</SelectItem>
-                      </SelectContent>
-                    </Select>
+
+                  {/* C. Data Keluarga */}
+                  <div className="grid grid-cols-1 gap-4 p-5 md:p-6 rounded-xl border border-slate-100/80 bg-slate-50/40">
+                    <h4 className="font-bold text-[11px] text-primary uppercase tracking-wider">
+                      C. Data Keluarga
+                    </h4>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Alamat Orang Tua <span className="text-destructive">*</span></Label>
+                      <Textarea
+                        required
+                        value={formData.alamatOrtu}
+                        onChange={e => handleInputChange("alamatOrtu", e.target.value)}
+                        placeholder="Tuliskan alamat lengkap orang tua / wali (Jalan, RT/RW, Desa/Kelurahan, Kecamatan, Kabupaten/Kota)"
+                        className="min-h-20 bg-white text-sm font-normal"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Penghasilan Orang Tua <span className="text-destructive">*</span></Label>
+                      <Select required onValueChange={(v) => handleInputChange("penghasilanAyah", v || "")} value={formData.penghasilanAyah}>
+                        <SelectTrigger className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal">
+                          <SelectValue placeholder="Pilih Penghasilan Orang Tua Per Bulan" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PENGHASILAN_ORTU_OPTIONS.map((opt) => (
+                            <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 </div>
-
-                {/* Data Ibu */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
-                  <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
-                    Data Ibu Kandung
-                  </h4>
-                  <div className="space-y-1.5">
-                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Ibu <span className="text-destructive">*</span></Label>
-                    <Input value={formData.namaIbu} onChange={e => handleInputChange("namaIbu", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+              ) : (
+                <div className="space-y-6">
+                  {/* Data Ayah */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
+                    <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
+                      Data Ayah Kandung
+                    </h4>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Ayah <span className="text-destructive">*</span></Label>
+                      <Input value={formData.namaAyah} onChange={e => handleInputChange("namaAyah", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ayah <span className="text-destructive">*</span></Label>
+                      <Input value={formData.pekerjaanAyah} onChange={e => handleInputChange("pekerjaanAyah", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                    </div>
+                    <div className="md:col-span-2 space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Penghasilan Per Bulan <span className="text-destructive">*</span></Label>
+                      <Select required onValueChange={(v) => handleInputChange("penghasilanAyah", v || "")} value={formData.penghasilanAyah}>
+                        <SelectTrigger className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal">
+                          <SelectValue placeholder="Pilih Penghasilan" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="2-3 Juta">Rp 2 Juta – Rp 3 Juta</SelectItem>
+                          <SelectItem value="3-4 Juta">Rp 3 Juta – Rp 4 Juta</SelectItem>
+                          <SelectItem value="4-5 Juta">Rp 4 Juta – Rp 5 Juta</SelectItem>
+                          <SelectItem value="> 5 Juta">Di atas Rp 5 Juta</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ibu <span className="text-slate-300">(Opsional)</span></Label>
-                    <Input value={formData.pekerjaanIbu} onChange={e => handleInputChange("pekerjaanIbu", e.target.value)} className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+
+                  {/* Data Ibu */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-5 md:p-6 rounded-xl border border-slate-100/60 bg-slate-50/30">
+                    <h4 className="md:col-span-2 font-bold text-[10px] text-primary/50 uppercase tracking-widest flex items-center gap-1.5 mb-0.5">
+                      Data Ibu Kandung
+                    </h4>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nama Ibu <span className="text-destructive">*</span></Label>
+                      <Input value={formData.namaIbu} onChange={e => handleInputChange("namaIbu", e.target.value)} required className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pekerjaan Ibu <span className="text-slate-300">(Opsional)</span></Label>
+                      <Input value={formData.pekerjaanIbu} onChange={e => handleInputChange("pekerjaanIbu", e.target.value)} className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 pt-2">
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nomor HP/WhatsApp Wali (Aktif) <span className="text-destructive">*</span></Label>
+                    <Input
+                      value={formData.noHpWali}
+                      onChange={e => handleInputChange("noHpWali", e.target.value)}
+                      placeholder="08xxxxxxxxxx"
+                      required
+                      className="h-10 rounded-lg bg-white border-slate-200 focus:bg-white transition-all text-sm font-normal"
+                    />
                   </div>
                 </div>
+              )}
 
-                <div className="space-y-3 pt-2">
-                  <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Nomor HP/WhatsApp Wali (Aktif) <span className="text-destructive">*</span></Label>
-                  <Input
-                    value={formData.noHpWali}
-                    onChange={e => handleInputChange("noHpWali", e.target.value)}
-                    placeholder="08xxxxxxxxxx"
-                    required
-                    className="h-10 rounded-lg bg-white border-slate-200 focus:bg-white transition-all text-sm font-normal"
-                  />
+              <div className="mt-8 flex justify-between items-center pt-5 border-t border-slate-50">
+                <button type="button" onClick={prevStep} className="text-slate-400 hover:text-primary transition-colors flex items-center gap-1.5 font-semibold uppercase text-[10px]">
+                  <ChevronLeft className="w-3.5 h-3.5" /> Kembali
+                </button>
+                <Button type="button" onClick={nextStep} className="bg-primary px-7 h-10 rounded-lg font-bold text-[13px]">
+                  Selanjutnya <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3 FOR MTs & MA: MINAT DAN KEBIASAAN */}
+          {isMtsOrMa && step === 3 && (
+            <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
+              <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
+                <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><Trophy className="w-3.5 h-3.5" /></span>
+                3. Minat dan Kebiasaan
+              </h2>
+
+              <div className="space-y-8">
+                {/* A. Hobi */}
+                <div className="p-5 md:p-6 rounded-xl border border-slate-100/80 bg-slate-50/40 space-y-4">
+                  <div>
+                    <h4 className="font-bold text-[11px] text-primary uppercase tracking-wider">
+                      A. Hobi
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Dapat memilih lebih dari satu hobi yang diminati calon santri.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {HOBI_OPTIONS.map((hobi) => {
+                      const isChecked = selectedHobi.includes(hobi);
+                      return (
+                        <label
+                          key={hobi}
+                          className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border cursor-pointer transition-all text-sm ${isChecked
+                              ? "border-primary bg-primary/5 text-primary font-semibold"
+                              : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                            }`}
+                        >
+                          <Checkbox
+                            checked={isChecked}
+                            onCheckedChange={(checked) => toggleHobi(hobi, !!checked)}
+                            className="w-4 h-4 rounded border-primary text-primary"
+                          />
+                          <span>{hobi}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  {selectedHobi.includes("Lainnya") && (
+                    <div className="pt-2 space-y-1.5">
+                      <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                        Hobi Lainnya <span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        type="text"
+                        value={formData.hobiLainnya}
+                        onChange={e => handleInputChange("hobiLainnya", e.target.value)}
+                        placeholder="Tuliskan hobi lainnya (mis. Memanah, Kaligrafi)"
+                        className="h-10 rounded-lg border-slate-200 bg-white shadow-sm text-sm font-normal"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* B. Prestasi yang Pernah Diraih */}
+                <div className="p-5 md:p-6 rounded-xl border border-slate-100/80 bg-slate-50/40 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h4 className="font-bold text-[11px] text-primary uppercase tracking-wider">
+                        B. Prestasi yang Pernah Diraih
+                      </h4>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Kosongkan jika belum ada, atau klik + Tambah Prestasi untuk menambah baris.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {prestasiList.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 rounded-xl border border-slate-200/80 bg-white items-end"
+                      >
+                        <div className="sm:col-span-7 space-y-1.5">
+                          <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                            Nama Prestasi #{idx + 1}
+                          </Label>
+                          <Input
+                            type="text"
+                            value={item.namaPrestasi}
+                            onChange={e => updatePrestasi(idx, "namaPrestasi", e.target.value)}
+                            placeholder="Contoh: Juara 1 MTQ / Lomba Sains"
+                            className="h-10 rounded-lg text-sm font-normal"
+                          />
+                        </div>
+                        <div className="sm:col-span-4 space-y-1.5">
+                          <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                            Tahun
+                          </Label>
+                          <Input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={4}
+                            value={item.tahun}
+                            onChange={e => updatePrestasi(idx, "tahun", e.target.value)}
+                            placeholder="Contoh: 2025"
+                            className="h-10 rounded-lg text-sm font-normal"
+                          />
+                        </div>
+                        <div className="sm:col-span-1 flex justify-end">
+                          {prestasiList.length > 1 && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removePrestasiRow(idx)}
+                              aria-label={`Hapus prestasi ${idx + 1}`}
+                              className="h-10 w-10 p-0 text-slate-400 hover:text-destructive hover:bg-destructive/10"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={addPrestasiRow}
+                      className="gap-1.5 border-dashed border-primary/40 text-primary hover:bg-primary/5 font-bold text-xs h-10 rounded-lg"
+                    >
+                      <Plus className="w-4 h-4" /> Tambah Prestasi
+                    </Button>
+                  </div>
                 </div>
               </div>
 
@@ -990,12 +1632,12 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
             </div>
           )}
 
-          {/* STEP 3: PART C - ADMINISTRASI (UPLOAD) */}
-          {step === 3 && (
+          {/* BERKAS ADMINISTRASI */}
+          {step === docStep && (
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
               <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
                 <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><FolderOpen className="w-3.5 h-3.5" /></span>
-                Bagian C: Berkas Administrasi
+                {isMtsOrMa ? "4. Berkas Administrasi" : "Bagian C: Berkas Administrasi"}
               </h2>
 
               <div className="space-y-6">
@@ -1036,7 +1678,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
 
                   {/* Ijazah Upload */}
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Scan Ijazah Terakhir (Opsional)</Label>
+                    <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider"> Ijazah/SKL (Opsional)</Label>
                     <div className={`relative border border-dashed rounded-lg p-3.5 transition-all ${files.fileIjazah ? 'border-primary bg-primary/5' : 'border-slate-200'}`}>
                       <input type="file" onChange={e => handleFileChange("fileIjazah", e.target.files?.[0] || null)} className="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*,.pdf" />
                       <div className="flex items-center gap-3">
@@ -1081,12 +1723,12 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
             </div>
           )}
 
-          {/* STEP 4: PART D - PEMBAYARAN */}
-          {step === 4 && (
+          {/* DETAIL PEMBAYARAN */}
+          {step === payStep && (
             <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-100 shadow-lg shadow-primary/5 animate-in slide-in-from-right-8 duration-500">
               <h2 className="text-base font-bold text-primary mb-6 flex items-center gap-2.5 border-b border-primary/5 pb-3.5">
                 <span className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center"><Wallet className="w-3.5 h-3.5" /></span>
-                Bagian D: Detail Pembayaran
+                {isMtsOrMa ? "5. Detail Pembayaran" : "Bagian D: Detail Pembayaran"}
               </h2>
 
               <div className="bg-slate-50 p-5 rounded-xl border border-slate-100 mb-6 overflow-hidden relative">
@@ -1119,13 +1761,12 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
 
                 <div className="space-y-3">
                   <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Bukti Transfer (Screenshot/Foto) <span className="text-destructive">*</span></Label>
-                  <div className={`relative border border-dashed rounded-xl p-6 transition-all flex flex-col items-center justify-center text-center ${
-                    receiptCheck.status === "rejected" || receiptCheck.status === "rate_limited"
+                  <div className={`relative border border-dashed rounded-xl p-6 transition-all flex flex-col items-center justify-center text-center ${receiptCheck.status === "rejected" || receiptCheck.status === "rate_limited"
                       ? "border-destructive bg-destructive/5"
                       : files.fileBukti
-                      ? "border-primary bg-primary/5"
-                      : "border-slate-100"
-                  }`}>
+                        ? "border-primary bg-primary/5"
+                        : "border-slate-100"
+                    }`}>
                     <input
                       type="file"
                       onChange={e => {
@@ -1272,8 +1913,8 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                   {receiptCheck.status === "checking"
                     ? "Memeriksa Bukti..."
                     : isSubmitting
-                    ? "Mengirim..."
-                    : <>Daftar Sekarang <CheckCircle2 className="w-4 h-4 ml-1" /></>}
+                      ? "Mengirim..."
+                      : <>Daftar Sekarang <CheckCircle2 className="w-4 h-4 ml-1" /></>}
                 </Button>
               </div>
             </div>

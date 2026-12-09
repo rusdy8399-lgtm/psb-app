@@ -30,8 +30,9 @@ async function saveFile(file: FormDataEntryValue | null, subDir: string) {
 
 // Helper to normalize WhatsApp number to +62 format
 function normalizeWhatsApp(phone: string): string {
-  if (!phone) return "";
-  const cleaned = phone.replace(/\s+/g, ""); // Remove spaces
+  const trimmed = phone.trim();
+  if (!trimmed || trimmed === "-") return "";
+  const cleaned = trimmed.replace(/[\s-]/g, "");
   if (cleaned.startsWith("0")) {
     return "+62" + cleaned.slice(1);
   }
@@ -46,6 +47,46 @@ function normalizeWhatsApp(phone: string): string {
     return "+62" + cleaned;
   }
   return cleaned;
+}
+
+function parseHobiJson(raw: string | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const cleaned = parsed
+      .filter((item): item is string => typeof item === "string")
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .slice(0, 20);
+    return cleaned.length > 0 ? JSON.stringify(cleaned) : null;
+  } catch {
+    return null;
+  }
+}
+
+function parsePrestasiJson(raw: string | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const cleaned = parsed
+      .map((item) => ({
+        namaPrestasi:
+          item && typeof item === "object" && typeof item.namaPrestasi === "string"
+            ? item.namaPrestasi.trim()
+            : "",
+        tahun:
+          item && typeof item === "object" && typeof item.tahun === "string"
+            ? item.tahun.trim()
+            : "",
+      }))
+      .filter((item) => item.namaPrestasi !== "" || item.tahun !== "")
+      .slice(0, 30);
+    return cleaned.length > 0 ? JSON.stringify(cleaned) : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -69,40 +110,87 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     console.log("PPDB API: FormData extracted.");
     
-    // Extract Text Data
+    // Extract Text Data (NISN and NIK preserved strictly as strings so leading zeros remain intact)
+    const rawAlamatOrtu = formData.get("alamatOrtu")?.toString().trim() || "";
+    const rawAlamat = formData.get("alamat")?.toString().trim() || rawAlamatOrtu;
+    const rawAnakKe = formData.get("anakKe")?.toString().trim() || "";
+    const rawJumlahSaudara = formData.get("jumlahSaudara")?.toString().trim() || "";
+    const noHpAyah = normalizeWhatsApp(formData.get("noHpAyah")?.toString() || "");
+    const noHpIbu = normalizeWhatsApp(formData.get("noHpIbu")?.toString() || "");
+    const resolvedNoHpWali =
+      normalizeWhatsApp(formData.get("noHpWali")?.toString() || "") ||
+      noHpAyah ||
+      noHpIbu;
+
     const data = {
       // Profile
-      jenjang: formData.get("jenjang")?.toString() || "",
-      namaLengkap: formData.get("namaLengkap")?.toString() || "",
-      tempatLahir: formData.get("tempatLahir")?.toString() || "",
-      tanggalLahir: formData.get("tanggalLahir")?.toString() || "",
-      jenisKelamin: formData.get("jenisKelamin")?.toString() || "",
-      alamat: formData.get("alamat")?.toString() || "",
-      email: formData.get("email")?.toString() || "",
-      nik: formData.get("nik")?.toString() || "",
-      nisn: formData.get("nisn")?.toString() || "-",
-      noKk: formData.get("noKk")?.toString() || "",
-      asalSekolah: formData.get("asalSekolah")?.toString() || "-",
-      
+      jenjang: formData.get("jenjang")?.toString().trim() || "",
+      namaLengkap: formData.get("namaLengkap")?.toString().trim() || "",
+      tempatLahir: formData.get("tempatLahir")?.toString().trim() || "",
+      tanggalLahir: formData.get("tanggalLahir")?.toString().trim() || "",
+      jenisKelamin: formData.get("jenisKelamin")?.toString().trim() || "",
+      alamat: rawAlamat,
+      email: formData.get("email")?.toString().trim() || "",
+      nik: formData.get("nik")?.toString().trim() || "",
+      nisn: formData.get("nisn")?.toString().trim() || "-",
+      noKk: formData.get("noKk")?.toString().trim() || "",
+      anakKe:
+        rawAnakKe && /^\d+$/.test(rawAnakKe) ? Number.parseInt(rawAnakKe, 10) : null,
+      jumlahSaudara:
+        rawJumlahSaudara && /^\d+$/.test(rawJumlahSaudara)
+          ? Number.parseInt(rawJumlahSaudara, 10)
+          : null,
+      asalSekolah: formData.get("asalSekolah")?.toString().trim() || "-",
+      hobi: parseHobiJson(formData.get("hobiJson")?.toString()),
+      prestasi: parsePrestasiJson(formData.get("prestasiJson")?.toString()),
+
       // Parents
-      namaAyah: formData.get("namaAyah")?.toString() || "",
-      pekerjaanAyah: formData.get("pekerjaanAyah")?.toString() || "",
-      penghasilanAyah: formData.get("penghasilanAyah")?.toString() || "",
-      namaIbu: formData.get("namaIbu")?.toString() || "",
-      pekerjaanIbu: formData.get("pekerjaanIbu")?.toString() || "",
-      noHpWali: normalizeWhatsApp(formData.get("noHpWali")?.toString() || ""),
-      alamatOrtu: formData.get("alamat")?.toString() || "", // Using student address if not provided
-      
+      namaAyah: formData.get("namaAyah")?.toString().trim() || "",
+      pekerjaanAyah: formData.get("pekerjaanAyah")?.toString().trim() || "",
+      pendidikanAyah: formData.get("pendidikanAyah")?.toString().trim() || null,
+      noHpAyah: noHpAyah || null,
+      penghasilanAyah: formData.get("penghasilanAyah")?.toString().trim() || "",
+      namaIbu: formData.get("namaIbu")?.toString().trim() || "",
+      pekerjaanIbu: formData.get("pekerjaanIbu")?.toString().trim() || "",
+      pendidikanIbu: formData.get("pendidikanIbu")?.toString().trim() || null,
+      noHpIbu: noHpIbu || null,
+      noHpWali: resolvedNoHpWali,
+      alamatOrtu: rawAlamatOrtu || rawAlamat,
+
       // Payment
-      namaPengirim: formData.get("namaPengirim")?.toString() || "",
+      namaPengirim: formData.get("namaPengirim")?.toString().trim() || "",
       tanggalTransfer: formData.get("tanggalTransfer")?.toString() || new Date().toISOString().split('T')[0],
       paymentAutoVerified: false, // Security: public submission is never auto-verified by client flag
     };
 
     // Validation
-    const needsNisn = data.jenjang !== "PAUD" && data.jenjang !== "MI";
-    if (!data.namaLengkap || !data.jenjang || (needsNisn && data.nisn === "-")) {
+    const isMtsOrMa = data.jenjang === "MTs" || data.jenjang === "MA";
+    if (!data.namaLengkap || !data.jenjang || (isMtsOrMa && data.nisn === "-")) {
       return NextResponse.json({ error: "Data wajib (Nama, Jenjang, NISN) tidak lengkap" }, { status: 400 });
+    }
+
+    if (isMtsOrMa) {
+      if (!data.nik || !data.asalSekolah || data.asalSekolah === "-") {
+        return NextResponse.json(
+          { error: "Data NIK dan Asal Sekolah wajib diisi untuk jenjang MTs & MA" },
+          { status: 400 }
+        );
+      }
+      if (
+        !data.namaAyah ||
+        !data.pekerjaanAyah ||
+        !data.pendidikanAyah ||
+        !data.namaIbu ||
+        !data.pekerjaanIbu ||
+        !data.pendidikanIbu ||
+        !data.alamatOrtu ||
+        !data.penghasilanAyah
+      ) {
+        return NextResponse.json(
+          { error: "Data Wali (Ayah, Ibu, Alamat, dan Penghasilan Orang Tua) wajib dilengkapi" },
+          { status: 400 }
+        );
+      }
     }
 
     if (!data.noHpWali) {
@@ -280,7 +368,11 @@ export async function POST(req: NextRequest) {
         nik: data.nik,
         nisn: data.nisn,
         noKk: data.noKk,
+        anakKe: data.anakKe,
+        jumlahSaudara: data.jumlahSaudara,
         asalSekolah: data.asalSekolah,
+        hobi: data.hobi,
+        prestasi: data.prestasi,
         status: "Terdaftar",
         confirmedAt: new Date(),
       });
@@ -291,9 +383,13 @@ export async function POST(req: NextRequest) {
         pendaftarId: studentId,
         namaAyah: data.namaAyah,
         pekerjaanAyah: data.pekerjaanAyah,
+        pendidikanAyah: data.pendidikanAyah,
+        noHpAyah: data.noHpAyah,
         penghasilanAyah: data.penghasilanAyah,
         namaIbu: data.namaIbu,
         pekerjaanIbu: data.pekerjaanIbu,
+        pendidikanIbu: data.pendidikanIbu,
+        noHpIbu: data.noHpIbu,
         noHpWali: data.noHpWali,
         alamatOrtu: data.alamatOrtu,
       });

@@ -48,7 +48,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
 
   const navItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { name: "Pendaftar", href: "/dashboard/pendaftar", icon: Users },
+    { name: "Data Santri", href: "/dashboard/pendaftar", icon: Users },
     { name: "Slider Beranda", href: "/dashboard/slider", icon: ImageIcon },
     { name: "Kabar Pesantren", href: "/dashboard/kegiatan", icon: Newspaper },
     { name: "Galeri Foto", href: "/dashboard/galeri", icon: Images },

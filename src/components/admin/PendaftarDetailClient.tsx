@@ -4,7 +4,7 @@ import React from "react";
 import {
   ArrowLeft, FileText, User, Users, MapPin,
   Phone, Mail, Fingerprint, Calendar, Wallet, Download, ExternalLink,
-  AlertCircle, FolderOpen, Trash2, CreditCard
+  AlertCircle, FolderOpen, Trash2, CreditCard, Trophy
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,15 +29,23 @@ interface PendaftarDetailProps {
     nik?: string | null;
     nisn: string;
     noKk: string;
+    anakKe?: number | null;
+    jumlahSaudara?: number | null;
+    hobi?: string | null;
+    prestasi?: string | null;
     status: string;
     createdAt: Date | string;
   } | null | undefined;
   ortu: {
     namaAyah: string;
     pekerjaanAyah: string;
+    pendidikanAyah?: string | null;
+    noHpAyah?: string | null;
     penghasilanAyah: string;
     namaIbu: string;
     pekerjaanIbu?: string | null;
+    pendidikanIbu?: string | null;
+    noHpIbu?: string | null;
     noHpWali: string;
     alamatOrtu?: string | null;
   } | null | undefined;
@@ -78,6 +86,39 @@ export function PendaftarDetailClient({ pendaftar, ortu, berkas, settings }: Pen
       </div>
     );
   }
+
+  const isApproved =
+    berkas?.paymentStatus === "approved" || pendaftar.status === "Terkonfirmasi";
+  const isMtsOrMa = pendaftar.jenjang === "MTs" || pendaftar.jenjang === "MA";
+  const waDigits = (ortu?.noHpWali || pendaftar.noHp || "").replace(/\D/g, "");
+  const waHref = waDigits
+    ? `https://wa.me/${waDigits.startsWith("0") ? `62${waDigits.slice(1)}` : waDigits}`
+    : null;
+
+  const parsedHobi: string[] = (() => {
+    if (!pendaftar.hobi) return [];
+    try {
+      const parsed = JSON.parse(pendaftar.hobi);
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  })();
+
+  const parsedPrestasi: Array<{ namaPrestasi: string; tahun: string }> = (() => {
+    if (!pendaftar.prestasi) return [];
+    try {
+      const parsed = JSON.parse(pendaftar.prestasi);
+      return Array.isArray(parsed)
+        ? parsed.filter(
+            (x): x is { namaPrestasi: string; tahun: string } =>
+              Boolean(x && typeof x === "object")
+          )
+        : [];
+    } catch {
+      return [];
+    }
+  })();
 
   const handleDownloadCertificate = async () => {
     toast.success("Mengunduh surat keterangan...");
@@ -220,8 +261,14 @@ export function PendaftarDetailClient({ pendaftar, ortu, berkas, settings }: Pen
             <div className="flex items-center gap-3">
               <h1 className="text-base font-bold text-gray-900 tracking-tight">Detail Pendaftar</h1>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-100/80 text-emerald-600 border border-emerald-200">
-                  Terdaftar
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${
+                    isApproved
+                      ? "bg-emerald-100/80 text-emerald-700 border-emerald-200"
+                      : "bg-amber-100/80 text-amber-700 border-amber-200"
+                  }`}
+                >
+                  {isApproved ? "Terkonfirmasi / Disetujui" : pendaftar.status || "Terdaftar"}
                 </span>
               </div>
             </div>
@@ -259,45 +306,97 @@ export function PendaftarDetailClient({ pendaftar, ortu, berkas, settings }: Pen
           <Card className="rounded-2xl border-gray-100 shadow-sm overflow-hidden bg-white">
             <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/30">
               <h2 className="text-sm font-bold text-gray-800 flex items-center gap-2 uppercase tracking-wide">
-                <User className="w-4 h-4 text-indigo-500" /> Data Diri Santri
+                <User className="w-4 h-4 text-indigo-500" /> {isMtsOrMa ? "1. Data Diri Santri" : "Data Diri Santri"}
               </h2>
             </div>
             <CardContent className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                 {renderDataField("Nama Lengkap", pendaftar.namaLengkap.toUpperCase())}
                 {renderDataField("Pilihan Jenjang", pendaftar.jenjang)}
-                {renderDataField("Tempat, Tanggal Lahir", `${pendaftar.tempatLahir}, ${pendaftar.tanggalLahir}`, Calendar)}
                 {renderDataField("Jenis Kelamin", pendaftar.jenisKelamin)}
+                {renderDataField("Tempat Lahir", pendaftar.tempatLahir)}
+                {renderDataField("Tanggal Lahir", pendaftar.tanggalLahir, Calendar)}
                 {renderDataField("NISN", pendaftar.nisn, Fingerprint)}
                 {renderDataField("NIK", pendaftar.nik)}
+                {(isMtsOrMa || (pendaftar.anakKe !== null && pendaftar.anakKe !== undefined)) &&
+                  renderDataField(
+                    "Anak Ke-",
+                    pendaftar.anakKe !== null && pendaftar.anakKe !== undefined
+                      ? String(pendaftar.anakKe)
+                      : "-"
+                  )}
+                {(isMtsOrMa || (pendaftar.jumlahSaudara !== null && pendaftar.jumlahSaudara !== undefined)) &&
+                  renderDataField(
+                    "Jumlah Saudara",
+                    pendaftar.jumlahSaudara !== null && pendaftar.jumlahSaudara !== undefined
+                      ? String(pendaftar.jumlahSaudara)
+                      : "-"
+                  )}
                 {renderDataField("Asal Sekolah", pendaftar.asalSekolah)}
-                <div className="md:col-span-2 mt-2 pt-4 border-t border-gray-50">
-                  {renderDataField("Alamat Lengkap", pendaftar.alamat, MapPin)}
-                </div>
+                {pendaftar.alamat && (
+                  <div className="md:col-span-2 mt-2 pt-4 border-t border-gray-50">
+                    {renderDataField("Alamat Lengkap", pendaftar.alamat, MapPin)}
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
 
-          {/* Section B: Data Orang Tua */}
+          {/* Section B: Data Wali */}
           <Card className="rounded-2xl border-gray-100 shadow-sm overflow-hidden bg-white">
              <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/30">
               <h2 className="text-sm font-bold text-gray-800 flex items-center gap-2 uppercase tracking-wide">
-                <Users className="w-4 h-4 text-indigo-500" /> Data Orang Tua / Wali
+                <Users className="w-4 h-4 text-indigo-500" /> {isMtsOrMa ? "2. Data Wali" : "Data Orang Tua / Wali"}
               </h2>
             </div>
             <CardContent className="p-6">
               {ortu ? (
                 <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                    {renderDataField("Nama Ayah", ortu.namaAyah)}
-                    {renderDataField("Pekerjaan Ayah", ortu.pekerjaanAyah)}
-                    {renderDataField("Nama Ibu", ortu.namaIbu)}
-                    {renderDataField("Pekerjaan Ibu", ortu.pekerjaanIbu || "-")}
-                    <div className="md:col-span-2">
-                       {renderDataField("Penghasilan Ayah/Wali", ortu.penghasilanAyah, Wallet)}
+                  <div className="rounded-xl border border-gray-100 bg-gray-50/40 p-4 space-y-4">
+                    <p className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">A. Data Ayah</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                      {renderDataField("Nama Lengkap Ayah", ortu.namaAyah)}
+                      {renderDataField("Pekerjaan Ayah", ortu.pekerjaanAyah)}
+                      {(isMtsOrMa || ortu.pendidikanAyah) &&
+                        renderDataField("Pendidikan Terakhir Ayah", ortu.pendidikanAyah || "-")}
+                      {(isMtsOrMa || ortu.noHpAyah) &&
+                        renderDataField("No. Handphone Ayah", ortu.noHpAyah || "-", Phone)}
                     </div>
-                    {renderDataField("Konten Darurat (WA)", ortu.noHpWali, Phone)}
-                    {renderDataField("Alamat Orang Tua", ortu.alamatOrtu)}
+                  </div>
+
+                  <div className="rounded-xl border border-gray-100 bg-gray-50/40 p-4 space-y-4">
+                    <p className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">B. Data Ibu</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                      {renderDataField("Nama Lengkap Ibu", ortu.namaIbu)}
+                      {renderDataField("Pekerjaan Ibu", ortu.pekerjaanIbu || "-")}
+                      {(isMtsOrMa || ortu.pendidikanIbu) &&
+                        renderDataField("Pendidikan Terakhir Ibu", ortu.pendidikanIbu || "-")}
+                      {(isMtsOrMa || ortu.noHpIbu) &&
+                        renderDataField("No. Handphone Ibu", ortu.noHpIbu || "-", Phone)}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-gray-100 bg-gray-50/40 p-4 space-y-4">
+                    <p className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">C. Data Keluarga</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                      <div className="md:col-span-2">
+                        {renderDataField("Alamat Orang Tua", ortu.alamatOrtu, MapPin)}
+                      </div>
+                      {renderDataField("Penghasilan Orang Tua", ortu.penghasilanAyah, Wallet)}
+                      <div className="flex items-end justify-between gap-3">
+                        {renderDataField("Kontak WA Utama", ortu.noHpWali, Phone)}
+                        {waHref && (
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition-colors shrink-0"
+                          >
+                            Chat WA <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -307,6 +406,60 @@ export function PendaftarDetailClient({ pendaftar, ortu, berkas, settings }: Pen
               )}
             </CardContent>
           </Card>
+
+          {(parsedHobi.length > 0 || parsedPrestasi.length > 0 || isMtsOrMa) && (
+            <Card className="rounded-2xl border-gray-100 shadow-sm overflow-hidden bg-white">
+              <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/30">
+                <h2 className="text-sm font-bold text-gray-800 flex items-center gap-2 uppercase tracking-wide">
+                  <Trophy className="w-4 h-4 text-indigo-500" /> {isMtsOrMa ? "3. Minat dan Kebiasaan" : "Minat, Hobi & Prestasi"}
+                </h2>
+              </div>
+              <CardContent className="p-6 space-y-6">
+                <div>
+                  <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-2">A. Hobi</p>
+                  {parsedHobi.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {parsedHobi.map((h, i) => (
+                        <span key={i} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                          {h}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-400 italic">Tidak ada hobi dipilih.</p>
+                  )}
+                </div>
+
+                <div className="pt-4 border-t border-gray-50">
+                  <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-2">B. Prestasi yang Pernah Diraih</p>
+                  {parsedPrestasi.length > 0 ? (
+                    <div className="overflow-hidden rounded-xl border border-gray-100">
+                      <table className="w-full text-sm">
+                        <thead className="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-400">
+                          <tr>
+                            <th className="px-4 py-2.5 text-left font-bold w-12">No</th>
+                            <th className="px-4 py-2.5 text-left font-bold">Nama Prestasi</th>
+                            <th className="px-4 py-2.5 text-right font-bold w-24">Tahun</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100 bg-white">
+                          {parsedPrestasi.map((item, idx) => (
+                            <tr key={idx}>
+                              <td className="px-4 py-2.5 text-gray-400 font-semibold">{idx + 1}</td>
+                              <td className="px-4 py-2.5 font-medium text-gray-800">{item.namaPrestasi || "-"}</td>
+                              <td className="px-4 py-2.5 text-right text-xs font-bold text-indigo-600">{item.tahun || "-"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-400 italic">Belum ada data prestasi.</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Right Column: Support Data (4 cols) */}
@@ -324,7 +477,7 @@ export function PendaftarDetailClient({ pendaftar, ortu, berkas, settings }: Pen
                 <>
                   {renderFileRow("Kartu Keluarga (KK)", berkas.kkUrl)}
                   {renderFileRow("Akta Kelahiran", berkas.aktaKelahiranUrl ?? berkas.aktaUrl)}
-                  {renderFileRow("Ijazah Terakhir", berkas.ijazahUrl)}
+                  {renderFileRow("Ijazah/SKL Terakhir", berkas.ijazahUrl)}
                   {renderFileRow("Pas Foto 3x4", berkas.pasFotoUrl)}
                 </>
               ) : (

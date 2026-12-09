@@ -5,6 +5,11 @@ const PPDB_IDB_STORE = "files";
 
 export type SettledReceiptStatus = "idle" | "matched" | "review" | "pending";
 
+export interface PrestasiItem {
+  namaPrestasi: string;
+  tahun: string;
+}
+
 export interface PPDBDraftReceiptCheck {
   status: SettledReceiptStatus;
   message: string | null;
@@ -15,6 +20,8 @@ export interface PPDBDraftReceiptCheck {
 export interface PPDBDraftPayload {
   step: number;
   formData: Record<string, string | boolean>;
+  hobi?: string[];
+  prestasi?: PrestasiItem[];
   receiptCheck?: PPDBDraftReceiptCheck;
   savedAt: number;
 }
