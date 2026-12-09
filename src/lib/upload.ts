@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 import { isR2Configured, uploadBufferToR2, deleteObjectFromR2 } from "./r2";
+import { ensureMp4FastStart } from "./mp4-faststart";
 
 /**
  * Uploads a file to Cloudflare R2 storage.
@@ -32,8 +33,12 @@ export async function uploadToStorage(file: File | Blob, folder: string): Promis
 
   // Read file data
   const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+  let buffer: Buffer = Buffer.from(arrayBuffer);
   const contentType = file.type || "application/octet-stream";
+
+  if (extension === "mp4" || contentType.toLowerCase() === "video/mp4") {
+    buffer = ensureMp4FastStart(buffer);
+  }
 
   // Check if Cloudflare R2 is configured
   if (isR2Configured()) {

@@ -27,7 +27,7 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
   const [currentIndex, setCurrentIndex] = React.useState(0);
   const [hasHydrated, setHasHydrated] = React.useState(false);
   const [isMuted, setIsMuted] = React.useState(true);
-  const [videoReady, setVideoReady] = React.useState<Record<string, boolean>>({});
+  const videoRefs = React.useRef<Record<string, HTMLVideoElement | null>>({});
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [autoplayPlugin, setAutoplayPlugin] = React.useState<any>(null);
 
@@ -39,18 +39,28 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
     import("@/styles/carousel.css");
     import("@/styles/animations.css");
 
-    // Lazy load Embla Autoplay only on the client side
-    import("embla-carousel-autoplay").then((mod) => {
-      if (!active) return;
-      setAutoplayPlugin(() =>
-        mod.default({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
-      );
-    });
+    // Lazy load Embla Autoplay only when multiple slides exist
+    if (data.length > 1) {
+      import("embla-carousel-autoplay").then((mod) => {
+        if (!active) return;
+        setAutoplayPlugin(() =>
+          mod.default({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
+        );
+      });
+    }
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [data.length]);
+
+  React.useEffect(() => {
+    for (const vid of Object.values(videoRefs.current)) {
+      if (vid) {
+        vid.muted = isMuted;
+      }
+    }
+  }, [isMuted]);
 
   React.useEffect(() => {
     if (!api) return;
@@ -116,30 +126,41 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
                   {shouldRenderImage(index) && slide.bgImageUrl && (() => {
                     const mediaUrl = resolveMediaUrl(slide.bgImageUrl);
                     const isVideo = isVideoUrl(mediaUrl) || isVideoUrl(slide.bgImageUrl);
-                    const isReady = Boolean(videoReady[slide.id]);
+                    const posterUrl = mediaUrl === "/hero-bbi.mp4" ? "/hero-poster.webp" : undefined;
 
                     return isVideo ? (
                       <video
                         key={mediaUrl}
+                        ref={(el) => {
+                          videoRefs.current[slide.id] = el;
+                          if (el) {
+                            el.defaultMuted = true;
+                            el.muted = isMuted;
+                            if (index === currentIndex && el.paused) {
+                              el.play().catch(() => {});
+                            }
+                          }
+                        }}
                         src={mediaUrl}
+                        poster={posterUrl}
                         autoPlay
-                        muted={isMuted}
+                        muted
                         loop
                         playsInline
                         preload="auto"
-                        onLoadedData={() =>
-                          setVideoReady((prev) => (prev[slide.id] ? prev : { ...prev, [slide.id]: true }))
-                        }
-                        onCanPlay={(e) => {
+                        onLoadedMetadata={(e) => {
                           const vid = e.currentTarget;
-                          if (vid.paused) {
+                          if (index === currentIndex && vid.paused) {
                             vid.play().catch(() => {});
                           }
-                          setVideoReady((prev) => (prev[slide.id] ? prev : { ...prev, [slide.id]: true }));
                         }}
-                        className={`w-full h-full object-cover object-center transition-opacity duration-500 ${
-                          isReady ? "opacity-100" : "opacity-0"
-                        }`}
+                        onCanPlay={(e) => {
+                          const vid = e.currentTarget;
+                          if (index === currentIndex && vid.paused) {
+                            vid.play().catch(() => {});
+                          }
+                        }}
+                        className="w-full h-full object-cover object-center"
                       />
                     ) : (
                       <div className="w-full h-full md:absolute md:inset-0 transition-transform duration-[10000ms] group-hover:scale-105 ease-out">

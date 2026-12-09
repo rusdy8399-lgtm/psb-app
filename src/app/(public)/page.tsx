@@ -7,7 +7,7 @@ import { BookOpen, Users, Trophy, GraduationCap, ArrowRight, Library, Languages,
 import { resolveMediaUrl } from "@/lib/utils";
 import { BatikOverlay } from "@/components/public/BatikPattern";
 
-export const revalidate = 0; // Dynamic on-demand for immediate CMS slider updates
+export const revalidate = 60; // Edge ISR + on-demand revalidatePath("/") from admin CMS mutations
 
 export const metadata = {
   title: "Pesantren Bali | Pesantren Terbaik & Terakreditasi | Pondok Pesantren Bali Bina Insani",
@@ -64,6 +64,9 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
+      {displaySliders[0]?.bgImageUrl === "/hero-bbi.mp4" && (
+        <link rel="preload" as="image" href="/hero-poster.webp" fetchPriority="high" />
+      )}
       {/* Dynamic Hero Slider */}
       <HeroSlider data={displaySliders} brosurUrl={settings?.brosurUrl} />
 
