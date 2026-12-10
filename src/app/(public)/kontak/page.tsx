@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Hubungi Kami | Pondok Pesantren Bali Bina Insani",
+  title: "Kontak & Alamat",
   description: "Informasi kontak, nomor WhatsApp panitia PSB, dan alamat lokasi Pondok Pesantren Bali Bina Insani di Tabanan, Bali.",
   alternates: {
     canonical: "/kontak",

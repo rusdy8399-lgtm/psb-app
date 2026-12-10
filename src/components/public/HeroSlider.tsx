@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ArrowRight, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isVideoUrl, resolveMediaUrl } from "@/lib/utils";
 import {
@@ -26,8 +26,6 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
   const [api, setApi] = React.useState<CarouselApi>();
   const [currentIndex, setCurrentIndex] = React.useState(0);
   const [hasHydrated, setHasHydrated] = React.useState(false);
-  const [isMuted, setIsMuted] = React.useState(true);
-  const videoRefs = React.useRef<Record<string, HTMLVideoElement | null>>({});
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [autoplayPlugin, setAutoplayPlugin] = React.useState<any>(null);
 
@@ -53,14 +51,6 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
       active = false;
     };
   }, [data.length]);
-
-  React.useEffect(() => {
-    for (const vid of Object.values(videoRefs.current)) {
-      if (vid) {
-        vid.muted = isMuted;
-      }
-    }
-  }, [isMuted]);
 
   React.useEffect(() => {
     if (!api) return;
@@ -132,10 +122,9 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
                       <video
                         key={mediaUrl}
                         ref={(el) => {
-                          videoRefs.current[slide.id] = el;
                           if (el) {
                             el.defaultMuted = true;
-                            el.muted = isMuted;
+                            el.muted = true;
                             if (index === currentIndex && el.paused) {
                               el.play().catch(() => {});
                             }
@@ -178,31 +167,6 @@ export function HeroSlider({ data, brosurUrl }: { data: SliderData[], brosurUrl?
                     );
                   })()}
                 </div>
-
-                {/* Mute/Unmute Audio Button if Current Slide is a Video */}
-                {slide.bgImageUrl && (isVideoUrl(slide.bgImageUrl) || isVideoUrl(resolveMediaUrl(slide.bgImageUrl))) && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsMuted(!isMuted);
-                    }}
-                    aria-label={isMuted ? "Aktifkan suara video" : "Bisukan video"}
-                    className="absolute top-3 right-3 md:top-6 md:right-6 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md text-xs font-medium border border-white/20 transition-all cursor-pointer shadow-lg group/mute"
-                  >
-                    {isMuted ? (
-                      <>
-                        <VolumeX className="w-4 h-4 text-white/80 group-hover/mute:text-white" />
-                        <span className="hidden sm:inline text-[11px]">Suara Mati</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 className="w-4 h-4 text-emerald-400 animate-pulse" />
-                        <span className="hidden sm:inline text-[11px] text-emerald-400 font-semibold">Suara Aktif</span>
-                      </>
-                    )}
-                  </button>
-                )}
 
                 {/* Gradient Overlay for Desktop (and soft gradient for mobile image base) */}
                 <div className="hidden md:block absolute inset-0 bg-linear-to-r from-black/85 via-black/50 to-transparent z-10 pointer-events-none" />

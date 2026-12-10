@@ -30,23 +30,42 @@ const PRODUCTION_SITE_URL =
 
 export const metadata: Metadata = {
   title: {
-    default: "Pesantren Bali | Pondok Pesantren Bali Bina Insani | Pesantren Terbaik",
-    template: "%s | Pesantren Bali"
+    default: "Pondok Pesantren Bali Bina Insani | PSB 2027/2028 Tabanan Bali",
+    template: "%s | Bali Bina Insani"
   },
-  description: "Pesantren Bali Bina Insani (Est. 1991) - Pondok Pesantren terbaik di Bali. Pendidikan Islam terpadu, Tahfidz Al-Qur'an, dan karakter islami bagi santri se-Bali.",
-  keywords: ["pesantren bali", "pesantren di bali", "pondok pesantren bali", "sekolah islam bali", "pesantren terbaik bali", "bali bina insani"],
+  description: "Pondok Pesantren Bali Bina Insani (Est. 1991) di Tabanan, Bali. Pendaftaran Santri Baru (PSB) PAUD, MI, MTs, dan MA dengan program Tahfidz Al-Qur'an & kurikulum terpadu.",
+  keywords: [
+    "pondok pesantren bali bina insani",
+    "pesantren di bali",
+    "pondok pesantren bali",
+    "psb bali bina insani",
+    "pesantren tabanan bali",
+    "mts ma bali bina insani",
+    "boarding school islam bali",
+    "pesantren terbaik di bali"
+  ],
   metadataBase: new URL(PRODUCTION_SITE_URL),
   openGraph: {
-    title: "Pesantren Bali | Pondok Pesantren Bali Bina Insani",
-    description: "Pesantren terbaik di Bali dengan kurikulum terpadu dan program unggulan Tahfidz Al-Qur'an.",
+    title: "Pondok Pesantren Bali Bina Insani | Pesantren & PSB Bali",
+    description: "Pendidikan Islam terpadu jenjang PAUD, MI, MTs, dan MA di Tabanan, Bali sejak 1991. Daftar PSB Online 2027/2028 sekarang.",
     url: "https://www.pesantrenbali.my.id",
-    siteName: "Pesantren Bali Bina Insani",
+    siteName: "Pondok Pesantren Bali Bina Insani",
     locale: "id_ID",
     type: "website",
+    images: [
+      {
+        url: "https://www.pesantrenbali.my.id/hero-poster.webp",
+        width: 962,
+        height: 540,
+        alt: "Pondok Pesantren Bali Bina Insani",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pesantren Bali Bina Insani | Sekolah Islam Terbaik di Bali",
+    title: "Pondok Pesantren Bali Bina Insani | Pesantren Terbaik di Bali",
+    description: "Pendaftaran Santri Baru (PSB) PAUD, MI, MTs, dan MA di Tabanan, Bali.",
+    images: ["https://www.pesantrenbali.my.id/hero-poster.webp"],
   },
   icons: {
     icon: "/favicon.ico",

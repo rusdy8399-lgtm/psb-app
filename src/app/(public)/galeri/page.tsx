@@ -6,7 +6,7 @@ import Link from "next/link";
 export const revalidate = 1800; // Cache for 30 minutes
 
 export const metadata: Metadata = {
-  title: "Galeri Foto | Pondok Pesantren Bali Bina Insani",
+  title: "Galeri Foto",
   description: "Dokumentasi visual kegiatan edukatif, keagamaan, dan prestasi santri di Pondok Pesantren Bali Bina Insani.",
   alternates: {
     canonical: "/galeri",

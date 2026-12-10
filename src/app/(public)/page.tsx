@@ -10,21 +10,32 @@ import { BatikOverlay } from "@/components/public/BatikPattern";
 export const revalidate = 60; // Edge ISR + on-demand revalidatePath("/") from admin CMS mutations
 
 export const metadata = {
-  title: "Pesantren Bali | Pesantren Terbaik & Terakreditasi | Pondok Pesantren Bali Bina Insani",
-  description: "Selamat Datang di Pesantren Bali Bina Insani (Est. 1991). Pilihan pesantren terbaik di Bali untuk pendidikan Islam terpadu, Tahfidz, dan karakter mulia. Daftar sekarang!",
+  title: {
+    absolute: "Pondok Pesantren Bali Bina Insani | Pesantren & PSB Bali",
+  },
+  description: "Pondok Pesantren Bali Bina Insani (Est. 1991) di Tabanan, Bali. Pendaftaran Santri Baru (PSB) 2027/2028 jenjang PAUD, MI, MTs & MA. Kurikulum terpadu & Tahfidz.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Pesantren Bali | Pondok Pesantren Bali Bina Insani",
-    description: "Pesantren modern terbaik di Bali dengan kurikulum terpadu.",
+    title: "Pondok Pesantren Bali Bina Insani | Pesantren & PSB Bali",
+    description: "Pilihan pesantren terbaik di Bali sejak 1991. Daftar PSB Online PAUD, MI, MTs, dan MA sekarang.",
     url: "https://www.pesantrenbali.my.id",
     type: "website" as const,
+    images: [
+      {
+        url: "https://www.pesantrenbali.my.id/hero-poster.webp",
+        width: 962,
+        height: 540,
+        alt: "Pondok Pesantren Bali Bina Insani",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image" as const,
-    title: "Pesantren Bali Bina Insani | Sekolah Islam Unggulan di Bali",
-    description: "Pesantren dengan karakter integral dan wawasan global di Bali.",
+    title: "Pondok Pesantren Bali Bina Insani | Pesantren Terbaik di Bali",
+    description: "Pendaftaran Santri Baru (PSB) 2027/2028 jenjang PAUD, MI, MTs, dan MA di Tabanan, Bali.",
+    images: ["https://www.pesantrenbali.my.id/hero-poster.webp"],
   },
 };
 

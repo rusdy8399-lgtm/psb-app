@@ -15,7 +15,7 @@ import {
 export const revalidate = 3600; // Cache for 1 hour
 
 export const metadata: Metadata = {
-  title: "Fasilitas Pesantren | Pondok Pesantren Bali Bina Insani",
+  title: "Fasilitas Pesantren",
   description: "Fasilitas penunjang pendidikan dan asrama di Pondok Pesantren Bali Bina Insani untuk mendukung kenyamanan dan prestasi santri.",
   alternates: {
     canonical: "/fasilitas",

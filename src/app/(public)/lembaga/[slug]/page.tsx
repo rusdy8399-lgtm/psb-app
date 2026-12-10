@@ -34,8 +34,8 @@ export async function generateMetadata({
     return { title: "Lembaga Tidak Ditemukan" };
   }
 
-  const title = `${lembaga.title} (${lembaga.code}) | Pondok Pesantren Bali Bina Insani`;
-  const description = `${lembaga.defaultDeskripsi} Informasi program unggulan, prestasi, dan biaya pendaftaran santri baru jenjang ${lembaga.code}.`;
+  const title = `${lembaga.title} (${lembaga.code})`;
+  const description = `${lembaga.defaultDeskripsi} Informasi program unggulan, prestasi, dan biaya pendaftaran santri baru jenjang ${lembaga.code} di Tabanan, Bali.`;
 
   return {
     title,
@@ -44,7 +44,7 @@ export async function generateMetadata({
       canonical: `/lembaga/${lembaga.slug}`,
     },
     openGraph: {
-      title,
+      title: `${title} | Pondok Pesantren Bali Bina Insani`,
       description,
       url: `https://www.pesantrenbali.my.id/lembaga/${lembaga.slug}`,
       type: "website",
