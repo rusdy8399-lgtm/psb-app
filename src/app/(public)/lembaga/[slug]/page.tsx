@@ -34,12 +34,20 @@ export async function generateMetadata({
     return { title: "Lembaga Tidak Ditemukan" };
   }
 
+  const jenjangKeywords: Record<LembagaSlug, string[]> = {
+    paud: ["paud islam di tabanan bali", "paud bali bina insani", "sekolah islam di tabanan", "sekolah islam di bali"],
+    mi: ["mi bali bina insani", "madrasah ibtidaiyah di tabanan bali", "sd islam pesantren di bali", "sekolah islam di bali", "sekolah islam di tabanan"],
+    mts: ["mts bali bina insani tabanan", "smp pesantren di bali", "mts terbaik di bali", "sekolah islam di bali", "sekolah islam di tabanan"],
+    ma: ["ma bali bina insani", "sma boarding school islam di bali", "madrasah aliyah di tabanan", "sekolah islam di bali", "sekolah islam di tabanan"],
+  };
+
   const title = `${lembaga.title} (${lembaga.code})`;
   const description = `${lembaga.defaultDeskripsi} Informasi program unggulan, prestasi, dan biaya pendaftaran santri baru jenjang ${lembaga.code} di Tabanan, Bali.`;
 
   return {
     title,
     description,
+    keywords: jenjangKeywords[lembaga.slug] || ["sekolah islam di bali", "sekolah islam di tabanan"],
     alternates: {
       canonical: `/lembaga/${lembaga.slug}`,
     },

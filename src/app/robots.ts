@@ -10,12 +10,13 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
+      allow: ["/", "/api/media/admin-uploads/"],
       disallow: [
         "/dashboard",
         "/dashboard/",
         "/login",
         "/api/",
+        "/api/media/ppdb/",
         "/pendaftaran/sukses",
       ],
     },

@@ -7,7 +7,13 @@ export const revalidate = 1800; // Cache for 30 minutes
 
 export const metadata: Metadata = {
   title: "Kabar & Kegiatan Pesantren",
-  description: "Ikuti berbagai kabar berita terkini, agenda kegiatan, dan prestasi santri di Pondok Pesantren Bali Bina Insani.",
+  description: "Ikuti berbagai kabar berita terkini, agenda kegiatan, dan prestasi santri di Pondok Pesantren Bali Bina Insani, sekolah Islam di Tabanan, Bali.",
+  keywords: [
+    "kegiatan santri bali bina insani",
+    "pesantren tahfidz al quran di bali",
+    "sekolah islam di bali",
+    "sekolah islam di tabanan",
+  ],
   alternates: {
     canonical: "/kegiatan",
   },

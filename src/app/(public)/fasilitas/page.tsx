@@ -16,7 +16,13 @@ export const revalidate = 3600; // Cache for 1 hour
 
 export const metadata: Metadata = {
   title: "Fasilitas Pesantren",
-  description: "Fasilitas penunjang pendidikan dan asrama di Pondok Pesantren Bali Bina Insani untuk mendukung kenyamanan dan prestasi santri.",
+  description: "Fasilitas penunjang pendidikan dan asrama di Pondok Pesantren Bali Bina Insani, sekolah asrama Islam di Tabanan, Bali.",
+  keywords: [
+    "fasilitas asrama pondok pesantren bali",
+    "sekolah asrama islam di bali",
+    "sekolah islam di bali",
+    "sekolah islam di tabanan",
+  ],
   alternates: {
     canonical: "/fasilitas",
   },

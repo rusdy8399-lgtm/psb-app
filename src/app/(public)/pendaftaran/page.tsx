@@ -5,6 +5,15 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Pendaftaran Santri Baru (PSB) 2027/2028",
   description: "Daftar PSB Online Pondok Pesantren Bali Bina Insani 2027/2028 untuk jenjang PAUD, MI, MTs, dan MA di Tabanan, Bali. Cek rincian biaya dan isi formulir di sini.",
+  keywords: [
+    "pendaftaran santri baru bali bina insani 2027/2028",
+    "ppdb pesantren bali 2027",
+    "biaya masuk pondok pesantren bali bina insani",
+    "syarat pendaftaran pesantren di bali",
+    "brosur psb bali bina insani",
+    "sekolah islam di bali",
+    "sekolah islam di tabanan",
+  ],
   alternates: {
     canonical: "/pendaftaran",
   },

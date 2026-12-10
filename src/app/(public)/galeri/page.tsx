@@ -7,7 +7,13 @@ export const revalidate = 1800; // Cache for 30 minutes
 
 export const metadata: Metadata = {
   title: "Galeri Foto",
-  description: "Dokumentasi visual kegiatan edukatif, keagamaan, dan prestasi santri di Pondok Pesantren Bali Bina Insani.",
+  description: "Dokumentasi visual kegiatan edukatif, keagamaan, dan prestasi santri di Pondok Pesantren Bali Bina Insani, sekolah Islam di Tabanan, Bali.",
+  keywords: [
+    "kegiatan santri bali bina insani",
+    "pesantren tahfidz al quran di bali",
+    "sekolah islam di bali",
+    "sekolah islam di tabanan",
+  ],
   alternates: {
     canonical: "/galeri",
   },
@@ -25,7 +31,7 @@ export default async function GaleriPage() {
   return (
     <div className="bg-[#FAFBFB] min-h-screen py-8 md:py-14 font-sans text-slate-800">
       <div className="max-w-320 mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Breadcrumb Navigasi */}
         <nav aria-label="Breadcrumb" className="mb-6 flex items-center text-xs sm:text-sm text-slate-500 gap-2">
           <Link href="/" className="hover:text-emerald-700 transition-colors">

@@ -55,8 +55,15 @@ export async function GET(
       headers.set("Content-Range", response.ContentRange);
     }
 
+    const isSensitiveStudentDoc = key.startsWith("ppdb/");
     headers.set("Accept-Ranges", "bytes");
-    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    headers.set(
+      "Cache-Control",
+      isSensitiveStudentDoc ? "private, no-store" : "public, max-age=31536000, immutable"
+    );
+    if (isSensitiveStudentDoc) {
+      headers.set("X-Robots-Tag", "noindex, nofollow, noimageindex");
+    }
 
     // Allow inline preview in iframe and browser
     const filename = key.split("/").pop() || "dokumen.pdf";
@@ -106,8 +113,15 @@ export async function HEAD(
     if (response.ContentLength !== undefined) {
       headers.set("Content-Length", response.ContentLength.toString());
     }
+    const isSensitiveStudentDoc = key.startsWith("ppdb/");
     headers.set("Accept-Ranges", "bytes");
-    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    headers.set(
+      "Cache-Control",
+      isSensitiveStudentDoc ? "private, no-store" : "public, max-age=31536000, immutable"
+    );
+    if (isSensitiveStudentDoc) {
+      headers.set("X-Robots-Tag", "noindex, nofollow, noimageindex");
+    }
 
     return new NextResponse(null, {
       status: 200,

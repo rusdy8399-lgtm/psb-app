@@ -11,9 +11,16 @@ const ShareButtons = dynamic(
 );
 
 export const metadata = {
-  title: "Download Brosur PSB | Pondok Pesantren Bali Bina Insani",
+  title: "Download Brosur PSB 2027/2028",
   description:
-    "Unduh brosur penerimaan santri baru (PSB) Pondok Pesantren Bali Bina Insani. Dapatkan informasi lengkap program, fasilitas, dan cara pendaftaran.",
+    "Unduh brosur penerimaan santri baru (PSB) Pondok Pesantren Bali Bina Insani. Dapatkan informasi lengkap program, biaya masuk, fasilitas, dan cara pendaftaran.",
+  keywords: [
+    "brosur psb bali bina insani",
+    "biaya masuk pondok pesantren bali bina insani",
+    "syarat pendaftaran pesantren di bali",
+    "sekolah islam di bali",
+    "sekolah islam di tabanan",
+  ],
   alternates: {
     canonical: "/download-brosur",
   },
