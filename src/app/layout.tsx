@@ -80,7 +80,11 @@ export const metadata: Metadata = {
     images: ["https://www.pesantrenbali.my.id/hero-poster.webp"],
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/logo-bina-insani.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: "/logo-bina-insani.png",
   },
   robots: {
     index: true,
