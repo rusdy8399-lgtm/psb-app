@@ -31,9 +31,9 @@ export default async function KegiatanPage() {
           <Link href="/" className="hover:text-emerald-700 transition-colors">
             Beranda
           </Link>
-          <span className="text-slate-300">/</span>
-          <span className="text-slate-400">Kegiatan</span>
-          <span className="text-slate-300">/</span>
+          <span className="text-slate-400" aria-hidden="true">/</span>
+          <span className="text-slate-600">Kegiatan</span>
+          <span className="text-slate-400" aria-hidden="true">/</span>
           <span className="text-emerald-800 font-semibold">Kabar Pesantren</span>
         </nav>
 

@@ -119,7 +119,7 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
         onClick={shareWhatsApp}
         aria-label="Bagikan ke WhatsApp"
         title="Bagikan ke WhatsApp"
-        className="w-9 h-9 sm:w-10 sm:h-10 rounded-md flex items-center justify-center bg-[#25D366] hover:bg-[#20ba59] text-white shadow-sm transition-all duration-200 active:scale-95"
+        className="w-9 h-9 sm:w-10 sm:h-10 rounded-md flex items-center justify-center bg-[#15803D] hover:bg-[#166534] text-white shadow-sm transition-all duration-200 active:scale-95"
       >
         <WhatsAppIcon className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current" />
       </button>

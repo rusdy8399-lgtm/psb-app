@@ -22,7 +22,8 @@ import {
   clearPPDBDraft,
   loadPPDBDraft,
   loadPPDBDraftFiles,
-  PrestasiItem,
+  type PPDBDraftPayload,
+  type PrestasiItem,
   savePPDBDraft,
   savePPDBDraftFile,
 } from "@/lib/client-draft";
@@ -65,6 +66,32 @@ const createDefaultPrestasi = (): PrestasiItem[] => [
 const isValidPhone = (value: string) =>
   /^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(value.replace(/[\s-]/g, ""));
 
+const PPDB_RELOAD_FLAG_KEY = "psb_ppdb_reloading_v1";
+const VALID_JENJANG = new Set(["PAUD", "MI", "MTs", "MA"]);
+
+function hasMeaningfulDraftData(
+  draft: PPDBDraftPayload,
+  savedFiles: Record<string, File | null>
+): boolean {
+  const hasText = Object.entries(draft.formData).some(([key, val]) => {
+    if (key === "jenjang" || key === "pernyataanCorrect") return false;
+    return typeof val === "string" && val.trim() !== "";
+  });
+  if (hasText) return true;
+  if (Array.isArray(draft.hobi) && draft.hobi.length > 0) return true;
+  if (
+    Array.isArray(draft.prestasi) &&
+    draft.prestasi.some(
+      (item) =>
+        (typeof item?.namaPrestasi === "string" && item.namaPrestasi.trim() !== "") ||
+        (typeof item?.tahun === "string" && item.tahun.trim() !== "")
+    )
+  ) {
+    return true;
+  }
+  return Object.values(savedFiles).some((f) => f !== null);
+}
+
 interface PPDBFormProps {
   settings: {
     infoRekening?: string | null;
@@ -81,6 +108,10 @@ interface PPDBFormProps {
 export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
   const router = useRouter();
   const [step, setStep] = useState(initialJenjang ? 1 : 0); // 0: Select Jenjang, 1: A, 2: B, 3: C, 4: D
+  const [resumableDraft, setResumableDraft] = useState<{
+    step: number;
+    jenjang: string;
+  } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [receiptCheck, setReceiptCheck] = useState<{
@@ -141,8 +172,32 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
   });
 
   const isDraftHydratedRef = useRef(false);
+  const stepRef = useRef(step);
 
-  // Restore last opened step, form inputs, and uploaded files after refresh
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
+
+  // Mark page unload so actual browser refresh while filling the form resumes the same step,
+  // whereas fresh navigation via "DAFTAR PSB" always opens Step 0 (Pilih Jenjang).
+  useEffect(() => {
+    const markReloading = () => {
+      if (stepRef.current <= 0) return;
+      try {
+        window.sessionStorage.setItem(PPDB_RELOAD_FLAG_KEY, "1");
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    };
+    window.addEventListener("beforeunload", markReloading);
+    window.addEventListener("pagehide", markReloading);
+    return () => {
+      window.removeEventListener("beforeunload", markReloading);
+      window.removeEventListener("pagehide", markReloading);
+    };
+  }, []);
+
+  // Restore draft inputs; resume active step only on reload or URL ?jenjang=...
   useEffect(() => {
     let cancelled = false;
 
@@ -154,12 +209,34 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
 
       if (cancelled) return;
 
+      let isPageReload = false;
+      try {
+        const navEntry = performance.getEntriesByType("navigation")[0] as
+          | PerformanceNavigationTiming
+          | undefined;
+        const wasReloadingForm = window.sessionStorage.getItem(PPDB_RELOAD_FLAG_KEY) === "1";
+        window.sessionStorage.removeItem(PPDB_RELOAD_FLAG_KEY);
+        isPageReload = navEntry?.type === "reload" && wasReloadingForm;
+      } catch {
+        isPageReload = false;
+      }
+
+      const hasAnySavedFile = Object.values(savedFiles).some((f) => f !== null);
+
       if (savedDraft) {
-        const mergedJenjang =
-          initialJenjang ||
-          (typeof savedDraft.formData.jenjang === "string"
+        const savedJenjang =
+          typeof savedDraft.formData.jenjang === "string" &&
+          VALID_JENJANG.has(savedDraft.formData.jenjang)
             ? savedDraft.formData.jenjang
-            : "");
+            : "";
+        const mergedJenjang = initialJenjang || (isPageReload ? savedJenjang : "");
+        const meaningful = hasMeaningfulDraftData(savedDraft, savedFiles);
+
+        if (!initialJenjang && !isPageReload && !meaningful) {
+          void clearPPDBDraft();
+          isDraftHydratedRef.current = true;
+          return;
+        }
 
         setFormData((prev) => ({
           ...prev,
@@ -283,19 +360,33 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
           );
         }
 
-        const mergedIsMtsOrMa = mergedJenjang === "MTs" || mergedJenjang === "MA";
-        const maxStep = mergedIsMtsOrMa ? 5 : 4;
-        let nextStep = Math.max(0, Math.min(maxStep, Math.trunc(savedDraft.step)));
-        if (initialJenjang && nextStep === 0) {
-          nextStep = 1;
+        if (initialJenjang) {
+          const maxStep = initialJenjang === "MTs" || initialJenjang === "MA" ? 5 : 4;
+          const nextStep = isPageReload
+            ? Math.max(1, Math.min(maxStep, Math.trunc(savedDraft.step)))
+            : 1;
+          setStep(nextStep);
+        } else if (isPageReload) {
+          const mergedIsMtsOrMa = mergedJenjang === "MTs" || mergedJenjang === "MA";
+          const maxStep = mergedIsMtsOrMa ? 5 : 4;
+          let nextStep = Math.max(0, Math.min(maxStep, Math.trunc(savedDraft.step)));
+          if (nextStep > 0 && !mergedJenjang) {
+            nextStep = 0;
+          }
+          setStep(nextStep);
+        } else {
+          // Fresh visit or click "DAFTAR PSB": always show Pilih Jenjang (Step 0)
+          setStep(0);
+          if (meaningful && savedJenjang && savedDraft.step > 0) {
+            const maxStep = savedJenjang === "MTs" || savedJenjang === "MA" ? 5 : 4;
+            setResumableDraft({
+              step: Math.max(1, Math.min(maxStep, Math.trunc(savedDraft.step))),
+              jenjang: savedJenjang,
+            });
+          }
         }
-        if (nextStep > 0 && !mergedJenjang) {
-          nextStep = 0;
-        }
-        setStep(nextStep);
       }
 
-      const hasAnySavedFile = Object.values(savedFiles).some((f) => f !== null);
       if (hasAnySavedFile) {
         setFiles((prev) => ({ ...prev, ...savedFiles }));
       }
@@ -322,6 +413,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
   // Persist current step, formData, and settled receipt check whenever edited
   useEffect(() => {
     if (!isDraftHydratedRef.current) return;
+    if (step === 0 && !formData.jenjang && resumableDraft) return;
     const settledReceiptCheck =
       receiptCheck.status === "matched" ||
         receiptCheck.status === "review" ||
@@ -341,7 +433,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
       prestasi: prestasiList,
       receiptCheck: settledReceiptCheck,
     });
-  }, [step, formData, selectedHobi, prestasiList, receiptCheck]);
+  }, [step, formData, selectedHobi, prestasiList, receiptCheck, resumableDraft]);
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -614,6 +706,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
       fileBukti: null,
     });
     setReceiptCheck({ status: "idle", message: null });
+    setResumableDraft(null);
     setFormError(null);
     setStep(0);
     void clearPPDBDraft();
@@ -821,9 +914,43 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                 </div>
               </div>
 
-              <p className="text-center text-xs sm:text-sm text-slate-600 mb-9 font-medium">
+              <p className="text-center text-xs sm:text-sm text-slate-600 mb-6 font-medium">
                 Pilih salah satu jenjang di bawah ini untuk melihat rincian biaya &amp; melanjutkan pendaftaran.
               </p>
+
+              {resumableDraft && (
+                <div className="mb-7 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                  <p className="text-xs text-emerald-900 font-medium">
+                    Anda memiliki draf pendaftaran sebelumnya (Jenjang{" "}
+                    <span className="font-bold">{resumableDraft.jenjang}</span> • Langkah{" "}
+                    <span className="font-bold">{resumableDraft.step}</span>).
+                  </p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        const target = resumableDraft;
+                        setFormData((prev) => ({ ...prev, jenjang: target.jenjang }));
+                        setStep(target.step);
+                        setResumableDraft(null);
+                      }}
+                      className="h-8 px-3.5 rounded-lg bg-[#1A4D2E] hover:bg-[#133d24] text-white text-xs font-bold"
+                    >
+                      Lanjutkan Draf
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={resetForm}
+                      className="h-8 px-3 rounded-lg border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-100/60 text-xs font-semibold"
+                    >
+                      Mulai Baru
+                    </Button>
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-10 sm:gap-5 pt-2">
                 {levelCards.map((opt) => {
@@ -832,7 +959,10 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                     <button
                       key={opt.value}
                       type="button"
-                      onClick={() => handleInputChange("jenjang", opt.value)}
+                      onClick={() => {
+                        setResumableDraft(null);
+                        handleInputChange("jenjang", opt.value);
+                      }}
                       className={`group relative ${opt.cardBg} rounded-2xl border-2 transition-all duration-300 pt-11 pb-4 px-2.5 text-center flex flex-col items-center justify-between cursor-pointer ${isSelected
                         ? "border-amber-300 ring-4 ring-amber-400/50 -translate-y-1.5 shadow-2xl scale-[1.02]"
                         : "border-white/90 shadow-lg hover:-translate-y-1 hover:shadow-xl"
@@ -1653,7 +1783,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                         </div>
                         <div className="flex-1 overflow-hidden">
                           <p className={`font-semibold text-[11px] truncate ${files.fileKK ? 'text-primary' : 'text-slate-500'}`}>{files.fileKK ? files.fileKK.name : "Pilih File"}</p>
-                          <p className="text-[9px] text-slate-300 uppercase">JPG/PNG/PDF</p>
+                          <p className="text-[9px] text-slate-500 uppercase">JPG/PNG/PDF</p>
                         </div>
                       </div>
                     </div>
@@ -1670,7 +1800,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                         </div>
                         <div className="flex-1 overflow-hidden">
                           <p className={`font-semibold text-[11px] truncate ${files.fileAkta ? 'text-primary' : 'text-slate-500'}`}>{files.fileAkta ? files.fileAkta.name : "Pilih File"}</p>
-                          <p className="text-[9px] text-slate-300 uppercase">JPG/PNG/PDF</p>
+                          <p className="text-[9px] text-slate-500 uppercase">JPG/PNG/PDF</p>
                         </div>
                       </div>
                     </div>
@@ -1687,7 +1817,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                         </div>
                         <div className="flex-1 overflow-hidden">
                           <p className={`font-semibold text-[11px] truncate ${files.fileIjazah ? 'text-primary' : 'text-slate-500'}`}>{files.fileIjazah ? files.fileIjazah.name : "Pilih File"}</p>
-                          <p className="text-[9px] text-slate-300 uppercase">JPG/PNG/PDF</p>
+                          <p className="text-[9px] text-slate-500 uppercase">JPG/PNG/PDF</p>
                         </div>
                       </div>
                     </div>
@@ -1704,7 +1834,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                         </div>
                         <div className="flex-1 overflow-hidden">
                           <p className={`font-semibold text-[11px] truncate ${files.fileFoto ? 'text-primary' : 'text-slate-500'}`}>{files.fileFoto ? files.fileFoto.name : "Unggah Foto"}</p>
-                          <p className="text-[9px] text-slate-300 uppercase">JPG atau PNG</p>
+                          <p className="text-[9px] text-slate-500 uppercase">JPG atau PNG</p>
                         </div>
                       </div>
                     </div>
@@ -1796,7 +1926,7 @@ export function PPDBForm({ settings, initialJenjang = "" }: PPDBFormProps) {
                           <UploadCloud className="w-5 h-5" />
                         </div>
                         <p className="font-semibold text-slate-500 text-[11px]">Unggah Bukti Transfer</p>
-                        <p className="text-[8.5px] text-slate-300 mt-0.5 uppercase tracking-wide">MAX 5MB (JPG/PNG/WEBP)</p>
+                        <p className="text-[8.5px] text-slate-500 mt-0.5 uppercase tracking-wide">MAX 5MB (JPG/PNG/WEBP)</p>
                       </>
                     )}
                   </div>
