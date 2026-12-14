@@ -86,6 +86,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "project-98lnv.vercel.app",
+          },
+        ],
+        destination: "https://www.pesantrenbali.my.id/:path*",
+        permanent: true,
+      },
+      {
         source: "/ppdb/sukses",
         destination: "/pendaftaran/sukses",
         permanent: true,
