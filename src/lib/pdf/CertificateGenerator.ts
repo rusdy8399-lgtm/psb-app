@@ -16,7 +16,10 @@ export interface CertificateData {
   pasFotoUrl?: string; // Santri photo URL
 }
 
-export const generateCertificate = async (data: CertificateData) => {
+export const generateCertificate = async (
+  data: CertificateData,
+  mode: "preview" | "download" = "preview"
+) => {
   console.log("PDF Generator: Starting generation with dynamic QR Code");
 
   const doc = new jsPDF({
@@ -205,6 +208,11 @@ export const generateCertificate = async (data: CertificateData) => {
   const safeName = (data.namaLengkap || "PENDAFTAR").toUpperCase().replace(/[^a-zA-Z0-9]/g, "-");
   const jenjang = (data.jenjang || "MTs").toUpperCase();
   const fileName = `KARTU-PENDAFTARAN-${safeName}-${jenjang}.pdf`;
+
+  if (mode === "download") {
+    doc.save(fileName);
+    return;
+  }
 
   try {
     const blob = doc.output("blob");

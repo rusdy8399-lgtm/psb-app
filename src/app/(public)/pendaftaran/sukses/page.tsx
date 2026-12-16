@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle, Copy, MessageCircle, FileText, Loader2 } from "lucide-react";
+import { CheckCircle, Copy, MessageCircle, Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
@@ -56,7 +56,7 @@ function SuksesPageContent() {
     toast.success("Sedang mengunduh surat keterangan...");
     try {
       const { generateCertificate } = await import("@/lib/pdf/CertificateGenerator");
-      await generateCertificate(data);
+      await generateCertificate(data, "download");
     } catch {
       toast.error("Gagal membuat PDF");
     }
@@ -68,7 +68,7 @@ function SuksesPageContent() {
   };
 
   return (
-    <div className="bg-background min-h-[80vh] py-16 flex items-center justify-center">
+    <div className="bg-background min-h-[80vh] py-12 pb-24 md:py-16 flex items-center justify-center">
       <div className="container mx-auto px-4 max-w-2xl text-center">
         <div className="bg-white p-8 md:p-12 rounded-3xl border border-border shadow-2xl relative overflow-hidden transition-all hover:shadow-primary/5">
           <div className="absolute top-0 left-0 w-full h-2 bg-linear-to-r from-primary via-primary-light to-gold"></div>
@@ -103,10 +103,10 @@ function SuksesPageContent() {
             <Button
               onClick={handleDownload}
               disabled={loading || !data}
-              className="h-12 bg-gold hover:bg-gold-dark text-white gap-2 w-full font-bold shadow-lg shadow-gold/20"
+              className="h-auto min-h-12 py-3 px-4 bg-gold hover:bg-gold-dark text-white gap-2 w-full font-bold whitespace-normal text-center leading-tight shadow-lg shadow-gold/20 cursor-pointer"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
-              Surat Keterangan (PDF)
+              {loading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Download className="w-4 h-4 shrink-0" />}
+              Download Surat Keterangan (PDF)
             </Button>
           </div>
 
@@ -117,7 +117,7 @@ function SuksesPageContent() {
             <ol className="list-decimal list-outside ml-4 space-y-2.5">
               <li>Panitia akan memverifikasi berkas Anda dalam 1-2 hari kerja.</li>
               <li><span className="font-bold text-primary">PENTING:</span> Harap membawa dokumen fisik (KK, Akta, Ijazah) asli & fotokopi saat verifikasi lapangan.</li>
-              <li>Pantau terus website dan grup WhatsApp calon santri untuk jadwal tes seleksi.</li>
+              <li>Silakan bergabung ke grup WhatsApp santri baru melalui tombol di bawah ini untuk mendapatkan informasi jadwal tes seleksi dan arahan selanjutnya.</li>
             </ol>
           </div>
 
@@ -127,8 +127,9 @@ function SuksesPageContent() {
             rel="noopener noreferrer"
             className="block"
           >
-            <Button className="w-full h-14 bg-[#16A34A] hover:bg-[#15803D] text-white font-black rounded-xl gap-2.5 text-sm sm:text-base transition-transform active:scale-95 shadow-xl shadow-green-600/20 cursor-pointer">
-              <MessageCircle className="w-5 h-5" /> GABUNG GRUP WHATSAPP SANTRI BARU
+            <Button className="w-full h-auto min-h-14 py-3.5 px-4 bg-[#16A34A] hover:bg-[#15803D] text-white font-black rounded-xl gap-2.5 text-xs sm:text-base leading-tight text-center whitespace-normal transition-transform active:scale-95 shadow-xl shadow-green-600/20 cursor-pointer">
+              <MessageCircle className="w-5 h-5 shrink-0" />
+              <span>GABUNG GRUP WHATSAPP SANTRI BARU</span>
             </Button>
           </a>
         </div>
