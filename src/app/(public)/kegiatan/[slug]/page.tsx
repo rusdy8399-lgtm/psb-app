@@ -6,6 +6,7 @@ import Image from "next/image";
 import nextDynamic from "next/dynamic";
 import { Metadata } from "next";
 import { Fragment } from "react";
+import { KegiatanViewCounter } from "@/components/public/KegiatanViewCounter";
 
 export const revalidate = 1800; // Cache for 30 minutes
 
@@ -171,10 +172,15 @@ export default async function KegiatanDetailPage({ params }: Props) {
                 {item.judul}
               </h1>
 
-              {/* Meta: Tanggal & Penulis / Redaksi */}
+              {/* Meta: Tanggal, Jumlah Pembaca & Penulis / Redaksi */}
               <div className="text-xs sm:text-sm text-slate-500 space-y-1 font-sans border-b border-slate-100 pb-3">
-                <div className="text-slate-600 font-medium">
-                  {formattedDate}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 font-medium">
+                  <span>{formattedDate}</span>
+                  <span className="text-slate-300" aria-hidden="true">•</span>
+                  <KegiatanViewCounter
+                    slug={item.slug || item.id}
+                    initialViews={item.views ?? 0}
+                  />
                 </div>
                 <div>
                   Oleh : <span className="text-emerald-700 font-semibold">Humas Bali Bina Insani</span>

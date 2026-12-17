@@ -119,6 +119,7 @@ export const kegiatan = sqliteTable("kegiatan", {
   deskripsi: text("deskripsi").notNull(),
   tanggal: text("tanggal").notNull(),
   fotoUrl: text("foto_url").notNull(),
+  views: integer("views").default(0).notNull(),
 });
 
 export const fasilitas = sqliteTable("fasilitas", {

@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Edit, Trash2, Upload, ImageIcon, Newspaper } from "lucide-react";
+import { Plus, Edit, Trash2, Upload, ImageIcon, Newspaper, Eye } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +23,7 @@ interface KegiatanData {
   deskripsi: string;
   tanggal: string;
   fotoUrl: string;
+  views?: number;
 }
 
 export default function KegiatanCMSPage() {
@@ -185,6 +186,7 @@ export default function KegiatanCMSPage() {
                   <TableHead className="w-24 font-bold text-[10px] uppercase tracking-widest text-slate-400 pl-6">Foto</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-400">Judul Berita</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-400">Tanggal</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-400">Dibaca</TableHead>
                   <TableHead className="text-right font-bold text-[10px] uppercase tracking-widest text-slate-400 pr-8">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
@@ -216,6 +218,12 @@ export default function KegiatanCMSPage() {
                            {item.tanggal}
                          </span>
                       </TableCell>
+                      <TableCell>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-emerald-50/70 border border-emerald-100 px-2.5 py-1 rounded-md">
+                          <Eye className="w-3.5 h-3.5 text-emerald-700" />
+                          {new Intl.NumberFormat("id-ID").format(item.views ?? 0)}
+                        </span>
+                      </TableCell>
                       <TableCell className="text-right pr-6">
                         <div className="flex justify-end gap-1">
                           <Button onClick={() => handleOpenDialog(item)} variant="ghost" size="icon" className="text-slate-400 hover:text-primary hover:bg-primary/5 h-10 w-10 rounded-lg">
@@ -230,7 +238,7 @@ export default function KegiatanCMSPage() {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={4} className="h-40 text-center text-slate-400 font-medium italic">Belum ada data kegiatan.</TableCell>
+                    <TableCell colSpan={5} className="h-40 text-center text-slate-400 font-medium italic">Belum ada data kegiatan.</TableCell>
                   </TableRow>
                 )}
               </TableBody>

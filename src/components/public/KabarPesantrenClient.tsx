@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Images, CalendarDays } from "lucide-react";
+import { Search, Images, CalendarDays, Eye } from "lucide-react";
 
 interface KegiatanItem {
   id: string;
@@ -12,6 +12,7 @@ interface KegiatanItem {
   fotoUrl: string | null;
   tanggal: string;
   slug?: string | null;
+  views?: number;
 }
 
 interface KabarPesantrenClientProps {
@@ -122,10 +123,17 @@ export function KabarPesantrenClient({ initialData }: KabarPesantrenClientProps)
                   </Link>
                 </h2>
 
-                {/* Tanggal Publikasi */}
-                <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-2 font-sans">
-                  <CalendarDays className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{formatIndonesianDate(item.tanggal)}</span>
+                {/* Tanggal Publikasi & Jumlah Pembaca */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-2 font-sans">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{formatIndonesianDate(item.tanggal)}</span>
+                  </span>
+                  <span className="text-slate-300" aria-hidden="true">•</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Eye className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{new Intl.NumberFormat("id-ID").format(item.views ?? 0)} dibaca</span>
+                  </span>
                 </div>
 
                 {/* Cuplikan Isi Berita */}
